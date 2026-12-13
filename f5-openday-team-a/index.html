@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Open Day poster maker — Team A</title>
+<title>Open Day poster maker — Choice A</title>
 <style>
   @page { size: A3 landscape; margin: 8mm; }
   * { box-sizing: border-box; }
@@ -138,22 +138,15 @@
 </head>
 <body>
 <div class="maker-bar">
-  <h2>Team A poster — type here, then download</h2>
+  <h2>Choice A poster — type here, then download</h2>
   <ol>
     <li>Click the writing and the tick boxes. They match your worksheet: fair test, results table, three photos, and the short Zone 4 and Zone 5 lines.</li>
     <li>Type the three raw trials. The raw median fills in (N.A. counts as larger than any number). Type the boiled median. The 1/drops column and the graph update themselves.</li>
     <li>Click each photo box and choose a picture.</li>
-    <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong>. Hand in both. Also click <strong>Keep on this computer</strong> if you are on a school computer.</li>
+    <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong>. Hand in both.</li>
   </ol>
-  <p class="teacher-note">Teacher: open a poster from the list on this computer, or open the HTML file a student handed in. The boxes are still editable. Download the HTML and the PDF again after any change. The original sample poster file is not changed.</p>
-  <div class="maker-saved">
-    <label>Posters kept on this computer
-      <select id="savedPick"><option value="">Choose a poster</option></select>
-    </label>
-    <button type="button" id="openSaved">Open</button>
-  </div>
+  <p class="teacher-note">Teacher: open the HTML file a student handed in. The boxes are still editable. Download the HTML and the PDF again after any change.</p>
   <div class="maker-actions">
-    <button type="button" class="primary" id="keepPoster">Keep on this computer</button>
     <button type="button" id="downloadHtml">Download HTML file</button>
     <button type="button" id="downloadPdf">Download PDF</button>
     <button type="button" id="anotherGroup">Start a different group's poster</button>
@@ -165,7 +158,6 @@
 <div class="poster">
   <div class="header">
     <div class="header-left">
-      <div class="team-badge">TEAM A</div>
       <div>
         <h1 class="edit" id="titleText">Can raw cucumber steal your vitamin C?</h1>
         <p>F.5 Biology Open Day · Dilution or destruction? · 0%, 10%, 20%, 30%, 50% cucumber</p>
@@ -548,8 +540,7 @@
       return;
     }
     currentId = record.id;
-    fillSavedPick();
-    document.getElementById('savedPick').value = currentId;
+      document.getElementById('savedPick').value = currentId;
     alert('Kept on this computer. Download the HTML file and the PDF as well, and hand both in.');
   }
   function openSaved() {
@@ -632,8 +623,6 @@
     refreshCounts();
   });
 
-  document.getElementById('keepPoster').onclick = keepPoster;
-  document.getElementById('openSaved').onclick = openSaved;
   document.getElementById('downloadHtml').onclick = downloadHtml;
   document.getElementById('downloadPdf').onclick = function () {
     refreshCounts();
@@ -643,13 +632,12 @@
     setTimeout(function () { window.print(); }, 250);
   };
   document.getElementById('anotherGroup').onclick = function () {
-    if (confirm('Leave this poster and start again from the blank results table? Download or keep this poster first if you still need it.')) location.reload();
+    if (confirm('Leave this poster and start again from the blank results table? Download this poster first if you still need it.')) location.reload();
   };
 
   document.querySelectorAll('.edit').forEach(function (el) { el.setAttribute('contenteditable', 'true'); });
   drawGraph();
   refreshCounts();
-  fillSavedPick();
 })();
 </script>
 </body>

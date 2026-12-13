@@ -70,29 +70,29 @@
 <div class="chooser">
   <div>
     <h1>F.5 Open Day poster maker</h1>
-    <p>Chrome or Edge on a laptop. Choose your team, then type, add photos, and download HTML + PDF.</p>
+    <p>Chrome or Edge on a laptop. Choose Choice A, B, C or D, then type, add photos, and download HTML + PDF.</p>
   </div>
-  <label>Team
+  <label>Choice
     <select id="teamPick">
-      <option value="">— Choose Team A, B, C or D —</option>
-      <option value="A">Team A — raw cucumber in green pepper juice</option>
-      <option value="B">Team B — how hot is hot enough?</option>
-      <option value="C">Team C — 15-minute commute</option>
-      <option value="D">Team D — vinegar in the salad</option>
+      <option value="">— Choose A, B, C or D —</option>
+      <option value="A">Choice A — raw cucumber in green pepper juice</option>
+      <option value="B">Choice B — how hot is hot enough?</option>
+      <option value="C">Choice C — 15-minute commute</option>
+      <option value="D">Choice D — vinegar in the salad</option>
     </select>
   </label>
 </div>
 
 <div class="welcome" id="welcome">
-  <h2>Choose your team from the list above</h2>
-  <p>Use the pull-down menu. Open the same link for every group — only the team changes.</p>
+  <h2>Choose A, B, C or D from the list above</h2>
+  <p>Use the pull-down menu. Open the same link for every group — only the choice changes.</p>
   <ol>
-    <li>Pick Team A, B, C or D to match your worksheet.</li>
+    <li>Pick Choice A, B, C or D to match your worksheet.</li>
     <li>Type names, ticks, drop counts and short lines. Add 3 photos.</li>
     <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong> (A3, landscape, background graphics on).</li>
   </ol>
 </div>
-<iframe id="posterFrame" title="Team poster maker"></iframe>
+<iframe id="posterFrame" title="Choice poster maker"></iframe>
 
 <script>
 (function () {
@@ -120,7 +120,7 @@
       return;
     }
     if (!force && frame.dataset.team && frame.dataset.team !== letter) {
-      if (!confirm('Leave this team and open Team ' + letter + '? Download or keep the poster first if you still need it.')) {
+      if (!confirm('Leave this choice and open Choice ' + letter + '? Download the poster first if you still need it.')) {
         pick.value = frame.dataset.team;
         return;
       }
