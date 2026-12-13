@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Open Day poster maker — Team C</title>
+<style>
+  @page { size: A3 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    background: #E2E8F0;
+    color: #1E293B;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .maker-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: min(400mm, 100%);
+    background: #1B365D;
+    color: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .maker-bar h2 { margin: 0 0 4px; font-size: 20px; }
+  .maker-bar ol { margin: 4px 0 8px 18px; }
+  .maker-bar .teacher-note { margin: 0 0 8px; color: #E2E8F0; font-size: 13px; }
+  .maker-saved, .maker-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .maker-bar button, .maker-bar select {
+    font: inherit; font-size: 15px; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer;
+  }
+  .maker-bar button { background: #fff; color: #1B365D; font-weight: 700; }
+  .maker-bar button.primary { background: #D97706; color: #fff; }
+  .maker-bar select { color: #1B365D; min-width: 240px; }
+  .word-check { margin-top: 8px; font-size: 13px; color: #FDE68A; }
+  .word-check .over { color: #FCA5A5; font-weight: 800; }
+  .print-help { margin-top: 8px; background: #FFF8E7; color: #1E293B; border-radius: 6px; padding: 8px 10px; font-weight: 600; }
+  .poster {
+    width: min(400mm, 100%);
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    background: #1B365D; color: #fff; padding: 14px 18px;
+    display: flex; justify-content: space-between; gap: 16px; align-items: center;
+    border-bottom: 5px solid #006D77;
+  }
+  .header-left { display: flex; gap: 12px; align-items: center; }
+  .team-badge {
+    background: #D97706; font-weight: 800; letter-spacing: 1px; padding: 8px 12px; border-radius: 6px;
+  }
+  .header h1 { margin: 0; font-size: 26px; line-height: 1.15; }
+  .header p { margin: 3px 0 0; color: #CBD5E1; font-size: 13px; }
+  .header-right { text-align: right; font-size: 13px; line-height: 1.55; }
+  .edit { min-width: 1em; }
+  .edit:hover { outline: 2px dashed #D97706; outline-offset: 2px; }
+  .edit:focus { outline: 2px solid #D97706; outline-offset: 2px; background: #FFFBEB; color: #1E293B; }
+  .is-hint { color: #94A3B8; }
+  .header .is-hint { color: #FDE68A; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.4fr 1.05fr;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .card {
+    border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .zone-header { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #006D77; padding-bottom: 4px; }
+  .zone-num { background: #006D77; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
+  .zone-header h2 { margin: 0; color: #1B365D; font-size: 14px; letter-spacing: 0.3px; text-transform: uppercase; }
+  .story-box { background: #EDF6F9; border-left: 4px solid #006D77; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; }
+  .claim-box { background: #FFF8E7; border: 1.5px dashed #D97706; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; }
+  .claim-box strong, .ask strong { display: block; color: #B45309; font-size: 11px; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 2px; }
+  .ask { font-size: 12px; line-height: 1.45; }
+  .choice {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid #CBD5E1; border-radius: 5px; padding: 2px 6px; margin: 2px 4px 2px 0;
+    background: #fff; cursor: pointer;
+  }
+  .choice:has(input:checked) { background: #006D77; color: #fff; border-color: #006D77; font-weight: 700; }
+  .verdict .choice:has(input:checked) { background: #DC2626; border-color: #DC2626; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .photo-wide { grid-column: 1 / -1; }
+  .photo-slot {
+    border: 2px dashed #94A3B8; border-radius: 6px; background: #F8FAFC;
+    min-height: 92px; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #64748B; font-size: 11px; font-weight: 700; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .photo-wide .photo-slot { min-height: 110px; aspect-ratio: 16 / 9; }
+  .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .photo-caption { font-size: 11px; line-height: 1.3; margin-top: 3px; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .data-table th { background: #1B365D; color: #fff; padding: 4px; border: 1px solid #CBD5E1; }
+  .data-table th.raw { background: #006D77; }
+  .data-table th.boiled { background: #64748B; }
+  .data-table td { border: 1px solid #CBD5E1; padding: 4px; text-align: center; }
+  .data-table td.in { min-width: 36px; }
+  .data-table tr.photo-row td { background: #EDF6F9; font-weight: 700; }
+  .rel { background: #F8FAFC; color: #334155; }
+  .na-cell { color: #B45309; font-weight: 700; }
+  .table-footnote { font-size: 10.5px; color: #475569; line-height: 1.35; }
+  .graph-wrap { border: 1px solid #E2E8F0; border-radius: 6px; padding: 4px; }
+  .mech-box { background: #F8FAFC; border-left: 4px solid #1B365D; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; }
+  .step-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .step-table td { border: 1px solid #CBD5E1; padding: 5px 6px; vertical-align: top; }
+  .step-table td:first-child { width: 28%; background: #F0F4F8; font-weight: 700; color: #1B365D; }
+  .footer-banner {
+    background: #D97706; color: #fff; display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px;
+    padding: 12px 16px; align-items: center;
+  }
+  .footer-banner h3 { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: #FEF3C7; }
+  .footer-banner p { margin: 0; font-size: 13px; line-height: 1.35; }
+  .takeaway-quote { border-left: 4px solid #fff; padding: 8px 10px; font-size: 16px; font-weight: 800; line-height: 1.3; background: rgba(27, 54, 93, 0.28); }
+  .footer-banner .choice { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.4); }
+  .footer-banner .choice:has(input:checked) { background: #1B365D; color: #fff; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .maker-bar { display: none !important; }
+    .poster { width: 400mm; box-shadow: none; }
+    .edit:hover, .edit:focus { outline: none !important; background: transparent; color: inherit; }
+    .is-hint { display: none !important; }
+    .choice:not(:has(input:checked)) { display: none !important; }
+    .choice input { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="maker-bar">
+  <h2>Team C poster — type here, then download</h2>
+  <ol>
+    <li>Click the writing and the tick boxes. They match your worksheet: fair test, results table, three photos, and the short Zone 4 and Zone 5 lines.</li>
+    <li>Type the three raw trials. The raw median fills in (N.A. counts as larger than any number). Type the boiled median. The 1/drops column and the graph update themselves.</li>
+    <li>Click each photo box and choose a picture.</li>
+    <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong>. Hand in both. Also click <strong>Keep on this computer</strong> if you are on a school computer.</li>
+  </ol>
+  <p class="teacher-note">Teacher: open a poster from the list on this computer, or open the HTML file a student handed in. The boxes are still editable. Download the HTML and the PDF again after any change. The original sample poster file is not changed.</p>
+  <div class="maker-saved">
+    <label>Posters kept on this computer
+      <select id="savedPick"><option value="">Choose a poster</option></select>
+    </label>
+    <button type="button" id="openSaved">Open</button>
+  </div>
+  <div class="maker-actions">
+    <button type="button" class="primary" id="keepPoster">Keep on this computer</button>
+    <button type="button" id="downloadHtml">Download HTML file</button>
+    <button type="button" id="downloadPdf">Download PDF</button>
+    <button type="button" id="anotherGroup">Start a different group's poster</button>
+  </div>
+  <div class="word-check" id="wordCheck"></div>
+  <div class="print-help" id="printHelp" hidden>When the print window opens, choose <strong>Save as PDF</strong>. Paper <strong>A3</strong>, <strong>Landscape</strong>. If the colours look white, tick <strong>Background graphics</strong>. Then Save, using your class and group in the file name.</div>
+</div>
+
+<div class="poster">
+  <div class="header">
+    <div class="header-left">
+      <div class="team-badge">TEAM C</div>
+      <div>
+        <h1 class="edit" id="titleText" contenteditable="true">15-minute commute: does your vitamin C vanish?</h1>
+        <p>F.5 Biology Open Day · Student-athlete's bottle · raw vs boiled bitter melon at 0, 2, 5, 10, 15 min</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div><strong>Names:</strong> <span class="edit" id="stuNames" data-hint="Type the names" contenteditable="true">Type the names</span></div>
+      <div><strong>Class:</strong> 5<span class="edit" id="classLetter" data-hint="_" contenteditable="true">_</span> (<span class="edit" id="classNo" data-hint="no." contenteditable="true">no.</span>) &nbsp; <strong>Group:</strong> <span class="edit" id="stuGroup" data-hint="__" contenteditable="true">__</span></div>
+      <div><strong>Date:</strong> <span class="edit" id="stuDate" data-hint="date" contenteditable="true">date</span></div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="zone-header"><span class="zone-num">ZONE 1</span><h2>Fair test</h2></div>
+      <div class="story-box edit" id="storyText" contenteditable="true">A student blends 1:1 boiled green pepper + raw bitter melon and drinks it 15 minutes later on the way to school. Mum warns vitamin C vanishes fast and insists on using boiled bitter melon instead.</div>
+      <div class="claim-box"><strong>Claim on trial</strong><span class="edit" id="claimText" contenteditable="true">Leaving a raw bitter melon + green pepper drink for 15 minutes causes negligible vitamin C loss.</span></div>
+      
+      <div class="ask">
+        <strong>Our hypothesis (tick one)</strong>
+        <label class="choice"><input type="radio" name="hypothesis" value="short"> 15 min is too short to lose vitamin C</label>
+        <label class="choice"><input type="radio" name="hypothesis" value="drop"> Raw bitter melon causes vitamin C to drop steadily over 15 min</label>
+      </div>
+      <div class="ask"><strong>Kept the same (tick all that you used)</strong><label class="choice"><input type="checkbox" name="cv" value="dcpip"> 3 drops (75 µL) DCPIP</label><label class="choice"><input type="checkbox" name="cv" value="ratio"> 1:1 mixing ratio</label><label class="choice"><input type="checkbox" name="cv" value="tube"> Same narrow tube</label><label class="choice"><input type="checkbox" name="cv" value="dropper"> Same dropper size</label><label class="choice"><input type="checkbox" name="cv" value="temp"> Room temperature</label></div>
+      <div class="ask">
+        <strong>Why boiled bitter melon is the control (tick)</strong>
+        <label class="choice"><input type="checkbox" name="control" value="enzyme"> It separates enzymatic destruction from spontaneous air oxidation</label>
+      </div>
+    
+      <div class="zone-header"><span class="zone-num">ZONE 2</span><h2>Photos</h2></div>
+      <div class="photo-grid">
+        <div class="photo-wide">
+          <div class="photo-slot" data-photo="1">Click to add photo 1<br>Lab in action (wide)</div>
+          <div class="photo-caption"><strong>Photo 1.</strong> <span class="edit" data-hint="What is happening in the photo?" contenteditable="true">What is happening in the photo?</span></div>
+        </div>
+        <div>
+          <div class="photo-slot" data-photo="2">Click to add photo 2<br>Boiled 15 min (4:3)</div>
+          <div class="photo-caption"><strong>Photo 2. Highest vitamin C.</strong> Boiled bitter melon at 15 min. Median: <span class="edit" id="photoHigh" data-hint="number" contenteditable="true">number</span></div>
+        </div>
+        <div>
+          <div class="photo-slot" data-photo="3">Click to add photo 3<br>Raw 15 min (4:3)</div>
+          <div class="photo-caption"><strong>Photo 3. Lowest vitamin C.</strong> Raw bitter melon at 15 min. Median: <span class="edit" id="photoLow" data-hint="number or N.A." contenteditable="true">number or N.A.</span></div>
+        </div>
+</div>
+    </div>
+
+    <div class="card">
+      <div class="zone-header"><span class="zone-num">ZONE 3</span><h2>Results and graph</h2></div>
+      
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Standing time</th>
+            <th class="raw" colspan="4">Raw bitter melon</th>
+            <th class="raw" rowspan="2">Raw<br>1/drops</th>
+            <th class="boiled" rowspan="2">Boiled<br>median</th>
+            <th class="boiled" rowspan="2">Boiled<br>1/drops</th>
+          </tr>
+          <tr>
+            <th class="raw">T1</th>
+            <th class="raw">T2</th>
+            <th class="raw">T3</th>
+            <th class="raw">Median</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody">
+          <tr>
+            <td>0 min</td>
+            <td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in boiled" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+<tr>
+            <td>2 min</td>
+            <td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in boiled" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+<tr>
+            <td>5 min</td>
+            <td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in boiled" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+<tr>
+            <td>10 min</td>
+            <td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in boiled" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+<tr class="photo-row">
+            <td>15 min</td>
+            <td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td><td class="in" contenteditable="true"></td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in boiled" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-footnote">Type a number of drops, or N.A. if the well is still blue after 30 drops. The raw median is the middle of the three trials after N.A. is ranked last. Type the boiled median. 1/drops is 1 ÷ median. N.A. is plotted as 0. The shaded 15 min row is the mix in photos 2 and 3.</p>
+
+      <div class="graph-wrap" id="graphWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="zone-header"><span class="zone-num">ZONE 4</span><h2>Science and verdict</h2></div>
+      
+      <div class="mech-box">
+        Over 15 minutes, active ascorbate oxidase in raw bitter melon continuously
+        <label class="choice"><input type="radio" name="ox" value="destroys"> destroys</label>
+        <label class="choice"><input type="radio" name="ox" value="protects"> protects</label>
+        vitamin C. Boiling
+        <label class="choice"><input type="radio" name="boil" value="denatures"> denatures</label>
+        <label class="choice"><input type="radio" name="boil" value="cools"> cools</label>
+        the enzyme, keeping vitamin C steady in the bottle.
+        <div style="margin-top:6px"><strong>Our short note</strong><br><span class="edit" id="scienceNote" data-hint="Type a short note (max 30 words)" contenteditable="true">Type a short note (max 30 words)</span></div>
+      </div>
+      
+      <div class="ask verdict">
+        <strong>Claim verdict (tick one)</strong>
+        <label class="choice"><input type="radio" name="verdict" value="busted"> Myth busted (not supported)</label>
+        <label class="choice"><input type="radio" name="verdict" value="partial"> Partially supported</label>
+        <label class="choice"><input type="radio" name="verdict" value="supported"> Supported</label>
+      </div>
+      <table class="step-table">
+        <tr><td>1. Trend</td><td class="edit" id="lineTrend" data-hint="Type the trend (max 15 words)" contenteditable="true">Type the trend (max 15 words)</td></tr>
+        <tr><td>2. Verdict</td><td class="edit" id="lineVerdict" data-hint="Type the verdict (max 15 words)" contenteditable="true">Type the verdict (max 15 words)</td></tr>
+        <tr><td>3. Evidence</td><td class="edit" id="lineEvidence" data-hint="Quote drops and 1/drops (max 15 words)" contenteditable="true">Quote drops and 1/drops (max 15 words)</td></tr>
+        <tr><td>4. Why</td><td class="edit" id="lineWhy" data-hint="Type why (max 15 words)" contenteditable="true">Type why (max 15 words)</td></tr>
+      </table>
+
+    </div>
+  </div>
+  
+  <div class="footer-banner">
+    <div>
+      <h3>Smart consumer tip</h3>
+      <p>Best 1:1 commute recipe (raw BM $18 vs boiled BM $25 vs GP $30 per 100 mL):
+        <label class="choice"><input type="radio" name="value" value="boiled"> Boiled BM</label>
+        <label class="choice"><input type="radio" name="value" value="raw"> Raw BM</label>
+      </p>
+      <p style="margin-top:6px"><span class="edit" id="tipReason" data-hint="Type one short reason (max 20 words)" contenteditable="true">Type one short reason (max 20 words)</span></p>
+    </div>
+    <div class="takeaway-quote edit" id="takeaway" data-hint="Type one catchy sentence (max 18 words)" contenteditable="true">Type one catchy sentence (max 18 words)</div>
+  </div>
+
+</div>
+<script>
+(function () {
+  var STORE = 'ssgc-teamC-poster-v1';
+  var MODE = 'dual';
+  var X_LABEL = 'Standing time after mixing (min)';
+  var X_UNIT = ' min';
+  var MIN_X = 0;
+  var MAX_X = 15;
+  var currentId = null;
+  var LIMITS = [
+    ['titleText', 10, 'Title'],
+    ['scienceNote', 30, 'Note'],
+    ['lineTrend', 15, 'Trend'],
+    ['lineVerdict', 15, 'Verdict'],
+    ['lineEvidence', 15, 'Evidence'],
+    ['lineWhy', 15, 'Why'],
+    ['tipReason', 20, 'Tip'],
+    ['takeaway', 18, 'Takeaway']
+  ];
+
+  function posterEl() { return document.querySelector('.poster'); }
+  function plain(el) {
+    return (el.innerText || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function isHint(el) {
+    if (!el || !el.getAttribute) return false;
+    var hint = el.getAttribute('data-hint');
+    if (!hint) return false;
+    var text = plain(el);
+    return text === '' || text === hint;
+  }
+  function paintHints() {
+    document.querySelectorAll('[data-hint]').forEach(function (el) {
+      el.classList.toggle('is-hint', isHint(el));
+    });
+  }
+  function wordCount(el) {
+    if (isHint(el)) return 0;
+    var text = plain(el);
+    if (!text) return 0;
+    return text.split(' ').length;
+  }
+  function refreshCounts() {
+    paintHints();
+    var box = document.getElementById('wordCheck');
+    box.innerHTML = LIMITS.map(function (row) {
+      var el = document.getElementById(row[0]);
+      var n = el ? wordCount(el) : 0;
+      var over = n > row[1];
+      return '<span class="' + (over ? 'over' : '') + '">' + row[2] + ' ' + n + '/' + row[1] + '</span>';
+    }).join(' · ');
+  }
+  function parseDrop(text) {
+    var raw = String(text || '').replace(/\u00a0/g, ' ').trim();
+    if (!raw) return null;
+    if (/n\.?\s*a/i.test(raw) || />\s*30/.test(raw)) return { sort: 1e9, na: true, label: 'N.A.' };
+    var n = parseFloat(raw);
+    if (!isFinite(n) || n <= 0) return null;
+    return { sort: n, na: false, label: String(Math.round(n * 100) / 100) };
+  }
+  function medianOf(a, b, c) {
+    var items = [parseDrop(a), parseDrop(b), parseDrop(c)];
+    if (items.some(function (x) { return !x; })) return null;
+    items.sort(function (p, q) { return p.sort - q.sort; });
+    return items[1].label;
+  }
+  function dropsToRel(text) {
+    var item = parseDrop(text);
+    if (!item) return null;
+    if (item.na) return { y: 0, na: true };
+    return { y: 1 / item.sort, na: false };
+  }
+  function fillRel(medianCell, relCell) {
+    var parsed = dropsToRel(medianCell.innerText);
+    if (!parsed) {
+      relCell.textContent = '—';
+      relCell.classList.remove('na-cell');
+      return;
+    }
+    relCell.textContent = parsed.na ? '≈ 0' : parsed.y.toFixed(3);
+    relCell.classList.toggle('na-cell', parsed.na);
+  }
+  function refreshRow(tr, fromTrials) {
+    if (MODE === 'dual') {
+      if (fromTrials) {
+        var med = medianOf(tr.cells[1].innerText, tr.cells[2].innerText, tr.cells[3].innerText);
+        if (med !== null) tr.cells[4].textContent = med;
+      }
+      fillRel(tr.cells[4], tr.cells[5]);
+      fillRel(tr.cells[6], tr.cells[7]);
+    } else {
+      if (fromTrials) {
+        var med2 = medianOf(tr.cells[1].innerText, tr.cells[2].innerText, tr.cells[3].innerText);
+        if (med2 !== null) tr.cells[4].textContent = med2;
+      }
+      fillRel(tr.cells[4], tr.cells[5]);
+    }
+  }
+  function parseX(text) {
+    var m = String(text || '').match(/(\d+(?:\.\d+)?)/);
+    return m ? parseFloat(m[1]) : null;
+  }
+  function drawGraph() {
+    var wrap = document.getElementById('graphWrap');
+    var body = document.getElementById('resultBody');
+    if (!wrap || !body) return;
+    var rows = Array.prototype.map.call(body.rows, function (tr) {
+      var x = parseX(tr.cells[0].innerText);
+      if (x === null) return null;
+      if (MODE === 'dual') {
+        return { x: x, boiled: dropsToRel(tr.cells[6].innerText), raw: dropsToRel(tr.cells[4].innerText) };
+      }
+      return { x: x, one: dropsToRel(tr.cells[4].innerText) };
+    }).filter(Boolean);
+    var maxX = MAX_X, minX = MIN_X;
+    rows.forEach(function (r) { if (r.x > maxX) maxX = r.x; if (r.x < minX) minX = r.x; });
+    if (maxX === minX) maxX = minX + 1;
+    var maxY = 0.12;
+    rows.forEach(function (r) {
+      var pts = MODE === 'dual' ? [r.boiled, r.raw] : [r.one];
+      pts.forEach(function (p) { if (p && !p.na && p.y + 0.02 > maxY) maxY = p.y + 0.02; });
+    });
+    var top = 28, bottom = 200, left = 58, right = 500;
+    function X(x) { return left + ((x - minX) / (maxX - minX)) * (right - left); }
+    function Y(y) { return bottom - (y / maxY) * (bottom - top); }
+    var parts = ['<svg viewBox="0 0 540 250" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="font-family:Segoe UI,Calibri,Arial,sans-serif">'];
+    for (var g = 0; g <= 6; g++) {
+      var gy = maxY * g / 6;
+      var yy = Y(gy);
+      parts.push('<line x1="' + left + '" y1="' + yy.toFixed(1) + '" x2="' + right + '" y2="' + yy.toFixed(1) + '" stroke="#E2E8F0"/>');
+      parts.push('<text x="' + (left - 6) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#475569">' + gy.toFixed(2) + '</text>');
+    }
+    rows.forEach(function (r) {
+      var xx = X(r.x);
+      parts.push('<text x="' + xx.toFixed(1) + '" y="218" text-anchor="middle" font-size="10" fill="#475569">' + r.x + X_UNIT + '</text>');
+    });
+    parts.push('<line x1="' + left + '" y1="' + top + '" x2="' + left + '" y2="' + bottom + '" stroke="#1B365D" stroke-width="1.6"/>');
+    parts.push('<line x1="' + left + '" y1="' + bottom + '" x2="' + right + '" y2="' + bottom + '" stroke="#1B365D" stroke-width="1.6"/>');
+    parts.push('<text x="280" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#1B365D">' + X_LABEL + '</text>');
+    parts.push('<text x="14" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#1B365D" transform="rotate(-90 14 114)">Relative vitamin C (1 / median drops)</text>');
+    function line(series, color, dash, below) {
+      if (!series.length) return;
+      if (series.length > 1) {
+        var pts = series.map(function (r) { return X(r.x).toFixed(1) + ',' + Y(r.point.y).toFixed(1); }).join(' ');
+        parts.push('<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.8"' + (dash ? ' stroke-dasharray="6 4"' : '') + '/>');
+      }
+      series.forEach(function (r) {
+        var xx = X(r.x), yy = Y(r.point.y);
+        var label = r.point.na ? 'N.A.' : r.point.y.toFixed(3);
+        var ly = below && yy < bottom - 22 ? yy + 14 : yy - 8;
+        parts.push('<circle cx="' + xx.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="4.5" fill="' + (r.point.na ? '#fff' : color) + '" stroke="' + color + '" stroke-width="2"/>');
+        parts.push('<text x="' + xx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="700" fill="' + color + '">' + label + '</text>');
+      });
+    }
+    var any = false;
+    if (MODE === 'dual') {
+      var boiled = rows.filter(function (r) { return r.boiled; });
+      var raw = rows.filter(function (r) { return r.raw; });
+      any = !!(boiled.length || raw.length);
+      line(boiled.map(function (r) { return { x: r.x, point: r.boiled }; }), '#64748B', true, false);
+      line(raw.map(function (r) { return { x: r.x, point: r.raw }; }), '#006D77', false, true);
+    } else {
+      var one = rows.filter(function (r) { return r.one; });
+      any = !!one.length;
+      line(one.map(function (r) { return { x: r.x, point: r.one }; }), '#006D77', false, false);
+    }
+    if (!any) {
+      parts.push('<text x="280" y="110" text-anchor="middle" font-size="13" fill="#64748B">Type median drops to draw the graph</text>');
+    }
+    parts.push('<rect x="200" y="6" width="310" height="32" rx="4" fill="#fff" stroke="#CBD5E1"/>' +
+    '<line x1="210" y1="16" x2="234" y2="16" stroke="#64748B" stroke-width="2.4" stroke-dasharray="6 4"/>' +
+    '<text x="240" y="19" font-size="10" fill="#334155">Boiled bitter melon (control)</text>' +
+    '<line x1="210" y1="28" x2="234" y2="28" stroke="#006D77" stroke-width="2.6"/>' +
+    '<text x="240" y="31" font-size="10" fill="#006D77">Raw bitter melon</text>');
+    parts.push('</svg>');
+    wrap.innerHTML = parts.join('');
+  }
+  function loadList() {
+    try { return JSON.parse(localStorage.getItem(STORE) || '[]'); }
+    catch (e) { return []; }
+  }
+  function posterTitle() {
+    var title = plain(document.getElementById('titleText')) || 'poster';
+    var cls = '5' + plain(document.getElementById('classLetter'));
+    var group = plain(document.getElementById('stuGroup'));
+    return (cls + ' Group ' + group + ' — ' + title).replace(/\s+/g, ' ').trim().slice(0, 90);
+  }
+  function fillSavedPick() {
+    var sel = document.getElementById('savedPick');
+    var current = sel.value;
+    sel.innerHTML = '<option value="">Choose a poster</option>';
+    loadList().forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.id;
+      var when = item.when ? new Date(item.when).toLocaleString() : '';
+      opt.textContent = item.title + (when ? ' (' + when + ')' : '');
+      sel.appendChild(opt);
+    });
+    if (current) sel.value = current;
+  }
+  function syncInputs() {
+    document.querySelectorAll('input').forEach(function (el) {
+      if (el.checked) el.setAttribute('checked', 'checked');
+      else el.removeAttribute('checked');
+    });
+  }
+  function reviewBits() {
+    var bits = [];
+    if (document.querySelectorAll('.poster .is-hint').length) bits.push('some boxes still show the grey instructions');
+    var over = [];
+    LIMITS.forEach(function (row) {
+      var el = document.getElementById(row[0]);
+      if (el && wordCount(el) > row[1]) over.push(row[2]);
+    });
+    if (over.length) bits.push('over the word limit (' + over.join(', ') + ')');
+    var any = Array.prototype.some.call(document.querySelectorAll('td.median, td.boiled'), function (td) {
+      return !!dropsToRel(td.innerText);
+    });
+    if (!any) bits.push('no median drops yet');
+    if (document.querySelectorAll('.photo-slot img').length < 3) bits.push('fewer than 3 photos');
+    return bits;
+  }
+  function confirmReady(action) {
+    var bits = reviewBits();
+    if (!bits.length) return true;
+    return confirm(action + ' anyway?\n\n' + bits.join('\n'));
+  }
+  function keepPoster() {
+    refreshCounts();
+    if (!confirmReady('Keep')) return;
+    syncInputs();
+    var list = loadList();
+    var record = { id: currentId || String(Date.now()), title: posterTitle(), when: new Date().toISOString(), poster: posterEl().outerHTML };
+    if (record.poster.length > 4500000) {
+      alert('The photos make this too large to keep here. Download the HTML file and hand that in.');
+      return;
+    }
+    var found = false;
+    list = list.map(function (item) {
+      if (item.id !== record.id) return item;
+      found = true;
+      return record;
+    });
+    if (!found) list.push(record);
+    try { localStorage.setItem(STORE, JSON.stringify(list)); }
+    catch (e) {
+      alert('This computer could not keep the poster. Download the HTML file and hand that in.');
+      return;
+    }
+    currentId = record.id;
+    fillSavedPick();
+    document.getElementById('savedPick').value = currentId;
+    alert('Kept on this computer. Download the HTML file and the PDF as well, and hand both in.');
+  }
+  function openSaved() {
+    var id = document.getElementById('savedPick').value;
+    if (!id) { alert('Choose a poster from the list first.'); return; }
+    var item = loadList().filter(function (row) { return row.id === id; })[0];
+    if (!item) return;
+    var holder = document.createElement('div');
+    holder.innerHTML = item.poster;
+    var next = holder.querySelector('.poster');
+    if (!next) { alert('That saved poster could not be opened.'); return; }
+    posterEl().replaceWith(next);
+    currentId = id;
+    document.querySelectorAll('.edit').forEach(function (el) { el.setAttribute('contenteditable', 'true'); });
+    drawGraph();
+    refreshCounts();
+  }
+  function downloadHtml() {
+    refreshCounts();
+    if (!confirmReady('Download')) return;
+    syncInputs();
+    document.title = posterTitle();
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    var safe = posterTitle().replace(/[^\w]+/g, '_').replace(/^_|_$/g, '') || 'poster';
+    a.href = URL.createObjectURL(blob);
+    a.download = safe + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function addPhoto(slot, dataUrl) {
+    slot.innerHTML = '<img alt="Poster photo" src="' + dataUrl + '">';
+  }
+  function choosePhoto(slot) {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1000, w = img.width, h = img.height;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        addPhoto(slot, canvas.toDataURL('image/jpeg', 0.82));
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    };
+    input.click();
+  }
+
+  document.addEventListener('click', function (e) {
+    var slot = e.target.closest && e.target.closest('.photo-slot');
+    if (!slot || !posterEl().contains(slot)) return;
+    choosePhoto(slot);
+  });
+  document.addEventListener('focusin', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('is-hint')) return;
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(e.target);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+  document.addEventListener('input', function (e) {
+    var td = e.target.closest && e.target.closest('#resultBody td');
+    if (td) {
+      var tr = td.parentElement;
+      var i = Array.prototype.indexOf.call(tr.cells, td);
+      refreshRow(tr, i >= 1 && i <= 3);
+      drawGraph();
+    }
+    refreshCounts();
+  });
+
+  document.getElementById('keepPoster').onclick = keepPoster;
+  document.getElementById('openSaved').onclick = openSaved;
+  document.getElementById('downloadHtml').onclick = downloadHtml;
+  document.getElementById('downloadPdf').onclick = function () {
+    refreshCounts();
+    if (!confirmReady('Download the PDF')) return;
+    syncInputs();
+    document.getElementById('printHelp').hidden = false;
+    setTimeout(function () { window.print(); }, 250);
+  };
+  document.getElementById('anotherGroup').onclick = function () {
+    if (confirm('Leave this poster and start again from the blank results table? Download or keep this poster first if you still need it.')) location.reload();
+  };
+
+  document.querySelectorAll('.edit').forEach(function (el) { el.setAttribute('contenteditable', 'true'); });
+  drawGraph();
+  refreshCounts();
+  fillSavedPick();
+})();
+</script>
+</body>
+</html>

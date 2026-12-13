@@ -646,6 +646,7 @@
     if (confirm('Leave this poster and start again from the blank results table? Download or keep this poster first if you still need it.')) location.reload();
   };
 
+  document.querySelectorAll('.edit').forEach(function (el) { el.setAttribute('contenteditable', 'true'); });
   drawGraph();
   refreshCounts();
   fillSavedPick();
