@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Open Day poster maker — Consumer Lab</title>
+<style>
+  @page { size: A3 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    background: #E2E8F0;
+    color: #1E293B;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .maker-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: min(400mm, 100%);
+    background: #1B365D;
+    color: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .maker-bar h2 { margin: 0 0 4px; font-size: 20px; }
+  .maker-bar ol { margin: 4px 0 8px 18px; }
+  .maker-bar .teacher-note { margin: 0 0 8px; color: #E2E8F0; font-size: 13px; }
+  .maker-saved, .maker-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .maker-bar button, .maker-bar select {
+    font: inherit; font-size: 15px; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer;
+  }
+  .maker-bar button { background: #fff; color: #1B365D; font-weight: 700; }
+  .maker-bar button.primary { background: #D97706; color: #fff; }
+  .maker-bar select { color: #1B365D; min-width: 240px; }
+  .word-check { margin-top: 8px; font-size: 13px; color: #FDE68A; }
+  .word-check .over { color: #FCA5A5; font-weight: 800; }
+  .print-help { margin-top: 8px; background: #FFF8E7; color: #1E293B; border-radius: 6px; padding: 8px 10px; font-weight: 600; }
+  .poster {
+    width: min(400mm, 100%);
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+  }
+  .header {
+    background: #1B365D; color: #fff; padding: 14px 18px;
+    display: flex; justify-content: space-between; gap: 16px; align-items: center;
+    border-bottom: 5px solid #006D77;
+  }
+  .header-left { display: flex; gap: 12px; align-items: center; }
+  .team-badge {
+    background: #D97706; font-weight: 800; letter-spacing: 1px; padding: 8px 12px; border-radius: 6px;
+  }
+  .header h1 { margin: 0; font-size: 26px; line-height: 1.15; }
+  .header p { margin: 3px 0 0; color: #CBD5E1; font-size: 13px; }
+  .header-right { text-align: right; font-size: 13px; line-height: 1.55; }
+  .edit { min-width: 1em; }
+  .edit:hover { outline: 2px dashed #D97706; outline-offset: 2px; }
+  .edit:focus { outline: 2px solid #D97706; outline-offset: 2px; background: #FFFBEB; color: #1E293B; }
+  .is-hint { color: #94A3B8; }
+  .header .is-hint { color: #FDE68A; }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.4fr 1.05fr;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .card {
+    border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .zone-header { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #006D77; padding-bottom: 4px; }
+  .zone-num { background: #006D77; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
+  .zone-header h2 { margin: 0; color: #1B365D; font-size: 14px; letter-spacing: 0.3px; text-transform: uppercase; }
+  .story-box { background: #EDF6F9; border-left: 4px solid #006D77; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; }
+  .claim-box { background: #FFF8E7; border: 1.5px dashed #D97706; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; }
+  .claim-box strong, .ask strong { display: block; color: #B45309; font-size: 11px; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 2px; }
+  .ask { font-size: 12px; line-height: 1.45; }
+  .choice {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid #CBD5E1; border-radius: 5px; padding: 2px 6px; margin: 2px 4px 2px 0;
+    background: #fff; cursor: pointer;
+  }
+  .choice:has(input:checked) { background: #006D77; color: #fff; border-color: #006D77; font-weight: 700; }
+  .verdict .choice:has(input:checked) { background: #DC2626; border-color: #DC2626; }
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .photo-wide { grid-column: 1 / -1; }
+  .photo-slot {
+    border: 2px dashed #94A3B8; border-radius: 6px; background: #F8FAFC;
+    min-height: 92px; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #64748B; font-size: 11px; font-weight: 700; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .photo-wide .photo-slot { min-height: 110px; aspect-ratio: 16 / 9; }
+  .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .photo-caption { font-size: 11px; line-height: 1.3; margin-top: 3px; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .data-table th { background: #1B365D; color: #fff; padding: 4px; border: 1px solid #CBD5E1; }
+  .data-table th.raw { background: #006D77; }
+  .data-table th.boiled { background: #64748B; }
+  .data-table td { border: 1px solid #CBD5E1; padding: 4px; text-align: center; }
+  .data-table td.in { min-width: 36px; }
+  .data-table tr.photo-row td { background: #EDF6F9; font-weight: 700; }
+  .rel { background: #F8FAFC; color: #334155; }
+  .na-cell { color: #B45309; font-weight: 700; }
+  .table-footnote { font-size: 10.5px; color: #475569; line-height: 1.35; }
+  .graph-wrap { border: 1px solid #E2E8F0; border-radius: 6px; padding: 4px; }
+  .mech-box { background: #F8FAFC; border-left: 4px solid #1B365D; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; }
+  .step-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .step-table td { border: 1px solid #CBD5E1; padding: 5px 6px; vertical-align: top; }
+  .step-table td:first-child { width: 28%; background: #F0F4F8; font-weight: 700; color: #1B365D; }
+  .footer-banner {
+    background: #D97706; color: #fff; display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px;
+    padding: 12px 16px; align-items: center;
+  }
+  .footer-banner h3 { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: #FEF3C7; }
+  .footer-banner p { margin: 0; font-size: 13px; line-height: 1.35; }
+  .takeaway-quote { border-left: 4px solid #fff; padding: 8px 10px; font-size: 16px; font-weight: 800; line-height: 1.3; background: rgba(27, 54, 93, 0.28); }
+  .footer-banner .choice { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.4); }
+  .footer-banner .choice:has(input:checked) { background: #1B365D; color: #fff; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .maker-bar { display: none !important; }
+    .poster { width: 400mm; box-shadow: none; }
+    .edit:hover, .edit:focus { outline: none !important; background: transparent; color: inherit; }
+    .is-hint { display: none !important; }
+    .choice:not(:has(input:checked)) { display: none !important; }
+    .choice input { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  .data-table th.brandx { background: #64748B; }
+  .data-table th.brandy { background: #006D77; }
+  .data-table th.brandz { background: #B45309; }
+  .claim-grid { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .claim-grid th { background: #1B365D; color: #fff; padding: 3px 4px; border: 1px solid #CBD5E1; }
+  .claim-grid td { border: 1px solid #CBD5E1; padding: 3px 4px; }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 11px; }
+  .ctrl-grid span { display: block; font-weight: 700; color: #1B365D; }
+</style>
+</head>
+<body>
+<div class="maker-bar">
+  <h2>Consumer Lab poster — type here, then download</h2>
+  <ol>
+    <li>Click the writing and the tick boxes. They match your worksheet: fair test, claim check, results table, three photos, and the short Zone 4 and Zone 5 lines.</li>
+    <li>Type the median clearing time (s) for Brands X, Y and Z. N.A. if the well is still cloudy after 600 s. 1/s and the three-curve graph update themselves.</li>
+    <li>Click each photo box and choose a picture.</li>
+    <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong>. Hand in both.</li>
+  </ol>
+  <p class="teacher-note">Teacher: open the HTML file a student handed in. The boxes are still editable. Download the HTML and the PDF again after any change.</p>
+  <div class="maker-actions">
+    <button type="button" id="downloadHtml">Download HTML file</button>
+    <button type="button" id="downloadPdf">Download PDF</button>
+    <button type="button" id="anotherGroup">Start a different group's poster</button>
+  </div>
+  <div class="word-check" id="wordCheck"></div>
+  <div class="print-help" id="printHelp" hidden>When the print window opens, choose <strong>Save as PDF</strong>. Paper <strong>A3</strong>, <strong>Landscape</strong>. If the colours look white, tick <strong>Background graphics</strong>. Then Save, using your class and group in the file name.</div>
+</div>
+
+<div class="poster">
+  <div class="header">
+    <div class="header-left">
+      <div>
+        <h1 class="edit" id="titleText" contenteditable="true">Pure enzyme or mystery blend?</h1>
+        <p>F.4 Biology Open Day · Consumer Lab · pancreatic supplements at pH 3, 5, 7, 9</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div><strong>Names:</strong> <span class="edit" id="stuNames" data-hint="Type the names" contenteditable="true">Type the names</span></div>
+      <div><strong>Class:</strong> 4<span class="edit" id="classLetter" data-hint="_" contenteditable="true">_</span> (<span class="edit" id="classNo" data-hint="no." contenteditable="true">no.</span>) &nbsp; <strong>Group:</strong> <span class="edit" id="stuGroup" data-hint="__" contenteditable="true">__</span></div>
+      <div><strong>Date:</strong> <span class="edit" id="stuDate" data-hint="date" contenteditable="true">date</span></div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="card">
+      <div class="zone-header"><span class="zone-num">ZONE 1</span><h2>Fair test</h2></div>
+      <div class="story-box edit" id="storyText" contenteditable="true">Three online pancreatic enzyme supplements (Brands X, Y, Z) digest cloudy skimmed milk into a clear solution. Only one brand is genuine pure human pancreatic protease.</div>
+      <div class="claim-box"><strong>Advertisement on trial</strong><span class="edit" id="claimText" contenteditable="true">Our single pure pancreatic enzyme delivers non-stop protein digestion from the stomach all the way through the small intestine.</span></div>
+      <div class="ask">
+        <strong>Our hypothesis (tick one)</strong>
+        <label class="choice"><input type="radio" name="hypothesis" value="alkaline"> Pure pancreatic protease works only in alkaline pH (small intestine)</label>
+        <label class="choice"><input type="radio" name="hypothesis" value="both"> It works equally well in stomach acid and alkali</label>
+      </div>
+      <div class="ask">
+        <strong>Kept the same (tick all that you used)</strong>
+        <label class="choice"><input type="checkbox" name="cv" value="milk"> 3 mL skimmed milk</label>
+        <label class="choice"><input type="checkbox" name="cv" value="buffer"> 1 mL buffer</label>
+        <label class="choice"><input type="checkbox" name="cv" value="enzyme"> 1 mL enzyme</label>
+        <label class="choice"><input type="checkbox" name="cv" value="temp"> Room temperature</label>
+        <label class="choice"><input type="checkbox" name="cv" value="camera"> Camera height and lighting</label>
+        <label class="choice"><input type="checkbox" name="cv" value="xmark"> Same X mark</label>
+      </div>
+      <div class="ask">
+        <strong>Why the no-enzyme control is needed (tick one)</strong>
+        <label class="choice"><input type="radio" name="control" value="blank"> It checks if buffer alone clears milk or causes acid curdling at pH 3</label>
+        <label class="choice"><input type="radio" name="control" value="speed"> It speeds up enzyme digestion</label>
+      </div>
+      <div class="ask">
+        <strong>Claim check (tick one box per row after you have data)</strong>
+        <table class="claim-grid">
+          <thead><tr><th>Statement</th><th>Support</th><th>Partly</th><th>Do not support</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>(a) Brand X is least active at pH 5.</td>
+              <td><label class="choice"><input type="radio" name="ca" value="s"> </label></td>
+              <td><label class="choice"><input type="radio" name="ca" value="p"> </label></td>
+              <td><label class="choice"><input type="radio" name="ca" value="n"> </label></td>
+            </tr>
+            <tr>
+              <td>(b) Both Brand Y and Brand Z can work in alkali.</td>
+              <td><label class="choice"><input type="radio" name="cb" value="s"> </label></td>
+              <td><label class="choice"><input type="radio" name="cb" value="p"> </label></td>
+              <td><label class="choice"><input type="radio" name="cb" value="n"> </label></td>
+            </tr>
+            <tr>
+              <td>(c) Brand Z is more active than X and Y at pH 7.</td>
+              <td><label class="choice"><input type="radio" name="cc" value="s"> </label></td>
+              <td><label class="choice"><input type="radio" name="cc" value="p"> </label></td>
+              <td><label class="choice"><input type="radio" name="cc" value="n"> </label></td>
+            </tr>
+            <tr>
+              <td>(d) Brand Z is active over a wider pH range than X and Y.</td>
+              <td><label class="choice"><input type="radio" name="cd" value="s"> </label></td>
+              <td><label class="choice"><input type="radio" name="cd" value="p"> </label></td>
+              <td><label class="choice"><input type="radio" name="cd" value="n"> </label></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="zone-header"><span class="zone-num">ZONE 2</span><h2>Photos</h2></div>
+      <div class="photo-grid">
+        <div class="photo-wide">
+          <div class="photo-slot" data-photo="1">Click to add photo 1<br>Lab in action (wide)</div>
+          <div class="photo-caption"><strong>Photo 1.</strong> <span class="edit" data-hint="What is happening in the photo?" contenteditable="true">What is happening in the photo?</span></div>
+        </div>
+        <div>
+          <div class="photo-slot" data-photo="2">Click to add photo 2<br>Brand Y at pH 9 (4:3)</div>
+          <div class="photo-caption"><strong>Photo 2. Clear end-point.</strong> Brand Y at pH 9. Median: <span class="edit" id="photoHigh" data-hint="number s" contenteditable="true">number s</span></div>
+        </div>
+        <div>
+          <div class="photo-slot" data-photo="3">Click to add photo 3<br>Brand Y at pH 3 (4:3)</div>
+          <div class="photo-caption"><strong>Photo 3. Cloudy / N.A.</strong> Brand Y at pH 3. Median: <span class="edit" id="photoLow" data-hint="number or N.A." contenteditable="true">number or N.A.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="zone-header"><span class="zone-num">ZONE 3</span><h2>Results and graph</h2></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Buffer pH</th>
+            <th class="brandx" colspan="2">Brand X</th>
+            <th class="brandy" colspan="2">Brand Y</th>
+            <th class="brandz" colspan="2">Brand Z</th>
+          </tr>
+          <tr>
+            <th class="brandx">Median (s)</th>
+            <th class="brandx">1/s</th>
+            <th class="brandy">Median (s)</th>
+            <th class="brandy">1/s</th>
+            <th class="brandz">Median (s)</th>
+            <th class="brandz">1/s</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody">
+          <tr class="photo-row">
+            <td>pH 3</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+          <tr>
+            <td>pH 5</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+          <tr>
+            <td>pH 7</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+          <tr class="photo-row">
+            <td>pH 9</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+            <td class="in median" contenteditable="true"></td><td class="rel">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-footnote">Type the median of 3 trials (rank N.A. last). Type N.A. if the black X is still hidden after 600 s. 1/s is 1 ÷ median. N.A. is plotted as 0. Shaded rows match photos 2 and 3. Find the three trial times on your paper worksheet.</p>
+      <div class="ask">
+        <strong>No-enzyme control (buffer + water + milk)</strong>
+        <div class="ctrl-grid">
+          <div><span>pH 3</span><span class="edit" id="ctrl3" data-hint="time or N.A." contenteditable="true">time or N.A.</span></div>
+          <div><span>pH 5</span><span class="edit" id="ctrl5" data-hint="time or N.A." contenteditable="true">time or N.A.</span></div>
+          <div><span>pH 7</span><span class="edit" id="ctrl7" data-hint="time or N.A." contenteditable="true">time or N.A.</span></div>
+          <div><span>pH 9</span><span class="edit" id="ctrl9" data-hint="time or N.A." contenteditable="true">time or N.A.</span></div>
+        </div>
+      </div>
+      <div class="graph-wrap" id="graphWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="zone-header"><span class="zone-num">ZONE 4</span><h2>Science and verdict</h2></div>
+      <div class="mech-box">
+        Human pancreatic protease works in the
+        <label class="choice"><input type="radio" name="site" value="alkaline"> alkaline small intestine (~pH 8–9)</label>
+        <label class="choice"><input type="radio" name="site" value="acid"> acidic stomach (~pH 2–3)</label>.
+        Because one enzyme has
+        <label class="choice"><input type="radio" name="opt" value="one"> one optimum pH</label>
+        <label class="choice"><input type="radio" name="opt" value="many"> many optimum pHs</label>,
+        Brand Z must be a
+        <label class="choice"><input type="radio" name="blend" value="pure"> pure enzyme</label>
+        <label class="choice"><input type="radio" name="blend" value="mix"> mixture</label>.
+        <div style="margin-top:6px"><strong>Our short note</strong><br><span class="edit" id="scienceNote" data-hint="Type a short note (max 30 words)" contenteditable="true">Type a short note (max 30 words)</span></div>
+      </div>
+      <div class="ask verdict">
+        <strong>Brand Z's advertisement (tick one)</strong>
+        <label class="choice"><input type="radio" name="verdict" value="busted"> Myth busted (misleading)</label>
+        <label class="choice"><input type="radio" name="verdict" value="partial"> Partially supported</label>
+        <label class="choice"><input type="radio" name="verdict" value="supported"> Supported</label>
+      </div>
+      <div class="ask">
+        <strong>Genuine pure pancreatic protease (tick one)</strong>
+        <label class="choice"><input type="radio" name="genuine" value="X"> Brand X</label>
+        <label class="choice"><input type="radio" name="genuine" value="Y"> Brand Y</label>
+        <label class="choice"><input type="radio" name="genuine" value="Z"> Brand Z</label>
+      </div>
+      <table class="step-table">
+        <tr><td>1. Trend</td><td class="edit" id="lineTrend" data-hint="Type the trend (max 15 words)" contenteditable="true">Type the trend (max 15 words)</td></tr>
+        <tr><td>2. Verdict</td><td class="edit" id="lineVerdict" data-hint="Type the verdict (max 15 words)" contenteditable="true">Type the verdict (max 15 words)</td></tr>
+        <tr><td>3. Evidence</td><td class="edit" id="lineEvidence" data-hint="Quote times and 1/s at pH 3 and 9 (max 15 words)" contenteditable="true">Quote times and 1/s at pH 3 and 9 (max 15 words)</td></tr>
+        <tr><td>4. Why</td><td class="edit" id="lineWhy" data-hint="Type why (max 15 words)" contenteditable="true">Type why (max 15 words)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-banner">
+    <div>
+      <h3>Method and purity tip</h3>
+      <p>600 s cutoff: N.A. means
+        <label class="choice"><input type="radio" name="na" value="slow"> too slow within 600 s</label>
+        <label class="choice"><input type="radio" name="na" value="zero"> zero enzyme activity</label>.
+      </p>
+      <p style="margin-top:6px">Test if Brand Z is an impure pancreatic extract:
+        <label class="choice"><input type="radio" name="extra" value="starch"> Starch + iodine</label>
+        <label class="choice"><input type="radio" name="extra" value="oil"> Oil + pH indicator</label>
+      </p>
+      <p style="margin-top:6px"><span class="edit" id="tipReason" data-hint="Expected positive result (max 22 words)" contenteditable="true">Expected positive result (max 22 words)</span></p>
+    </div>
+    <div class="takeaway-quote edit" id="takeaway" data-hint="Type one catchy sentence (max 18 words)" contenteditable="true">Type one catchy sentence (max 18 words)</div>
+  </div>
+</div>
+<script>
+(function () {
+  var STORE = 'ssgc-consumer-lab-poster-v1';
+  var currentId = null;
+  var LIMITS = [
+    ['titleText', 10, 'Title'],
+    ['scienceNote', 30, 'Note'],
+    ['lineTrend', 15, 'Trend'],
+    ['lineVerdict', 15, 'Verdict'],
+    ['lineEvidence', 15, 'Evidence'],
+    ['lineWhy', 15, 'Why'],
+    ['tipReason', 22, 'Tip'],
+    ['takeaway', 18, 'Takeaway']
+  ];
+  function posterEl() { return document.querySelector('.poster'); }
+  function plain(el) {
+    return (el.innerText || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function isHint(el) {
+    if (!el || !el.getAttribute) return false;
+    var hint = el.getAttribute('data-hint');
+    if (!hint) return false;
+    var text = plain(el);
+    return text === '' || text === hint;
+  }
+  function paintHints() {
+    document.querySelectorAll('[data-hint]').forEach(function (el) {
+      el.classList.toggle('is-hint', isHint(el));
+    });
+  }
+  function wordCount(el) {
+    if (isHint(el)) return 0;
+    var text = plain(el);
+    if (!text) return 0;
+    return text.split(' ').length;
+  }
+  function refreshCounts() {
+    paintHints();
+    var box = document.getElementById('wordCheck');
+    box.innerHTML = LIMITS.map(function (row) {
+      var el = document.getElementById(row[0]);
+      var n = el ? wordCount(el) : 0;
+      var over = n > row[1];
+      return '<span class="' + (over ? 'over' : '') + '">' + row[2] + ' ' + n + '/' + row[1] + '</span>';
+    }).join(' · ');
+  }
+  function parseTime(text) {
+    var raw = String(text || '').replace(/\u00a0/g, ' ').trim();
+    if (!raw) return null;
+    if (/n\.?\s*a/i.test(raw) || />\s*600/.test(raw)) return { sort: 1e9, na: true, label: 'N.A.' };
+    var n = parseFloat(raw);
+    if (!isFinite(n) || n <= 0) return null;
+    if (n > 600) return { sort: 1e9, na: true, label: 'N.A.' };
+    return { sort: n, na: false, label: String(Math.round(n * 10) / 10) };
+  }
+  function timeToRel(text) {
+    var item = parseTime(text);
+    if (!item) return null;
+    if (item.na) return { y: 0, na: true };
+    return { y: 1 / item.sort, na: false };
+  }
+  function fillRel(medianCell, relCell) {
+    var parsed = timeToRel(medianCell.innerText);
+    if (!parsed) {
+      relCell.textContent = '—';
+      relCell.classList.remove('na-cell');
+      return;
+    }
+    relCell.textContent = parsed.na ? '≈ 0' : parsed.y.toFixed(4);
+    relCell.classList.toggle('na-cell', parsed.na);
+  }
+  function refreshRow(tr) {
+    fillRel(tr.cells[1], tr.cells[2]);
+    fillRel(tr.cells[3], tr.cells[4]);
+    fillRel(tr.cells[5], tr.cells[6]);
+  }
+  function parseX(text) {
+    var m = String(text || '').match(/(\d+(?:\.\d+)?)/);
+    return m ? parseFloat(m[1]) : null;
+  }
+  function drawGraph() {
+    var wrap = document.getElementById('graphWrap');
+    var body = document.getElementById('resultBody');
+    if (!wrap || !body) return;
+    var rows = Array.prototype.map.call(body.rows, function (tr) {
+      var x = parseX(tr.cells[0].innerText);
+      if (x === null) return null;
+      return {
+        x: x,
+        X: timeToRel(tr.cells[1].innerText),
+        Y: timeToRel(tr.cells[3].innerText),
+        Z: timeToRel(tr.cells[5].innerText)
+      };
+    }).filter(Boolean);
+    var minX = 3, maxX = 9, maxY = 0.01;
+    rows.forEach(function (r) {
+      [r.X, r.Y, r.Z].forEach(function (p) { if (p && !p.na && p.y + 0.002 > maxY) maxY = p.y + 0.002; });
+    });
+    var top = 36, bottom = 200, left = 58, right = 500;
+    function X(x) { return left + ((x - minX) / (maxX - minX)) * (right - left); }
+    function Y(y) { return bottom - (y / maxY) * (bottom - top); }
+    var parts = ['<svg viewBox="0 0 540 250" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="font-family:Segoe UI,Calibri,Arial,sans-serif">'];
+    for (var g = 0; g <= 5; g++) {
+      var gy = maxY * g / 5;
+      var yy = Y(gy);
+      parts.push('<line x1="' + left + '" y1="' + yy.toFixed(1) + '" x2="' + right + '" y2="' + yy.toFixed(1) + '" stroke="#E2E8F0"/>');
+      parts.push('<text x="' + (left - 6) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#475569">' + gy.toFixed(3) + '</text>');
+    }
+    rows.forEach(function (r) {
+      var xx = X(r.x);
+      parts.push('<text x="' + xx.toFixed(1) + '" y="218" text-anchor="middle" font-size="10" fill="#475569">pH ' + r.x + '</text>');
+    });
+    parts.push('<line x1="' + left + '" y1="' + top + '" x2="' + left + '" y2="' + bottom + '" stroke="#1B365D" stroke-width="1.6"/>');
+    parts.push('<line x1="' + left + '" y1="' + bottom + '" x2="' + right + '" y2="' + bottom + '" stroke="#1B365D" stroke-width="1.6"/>');
+    parts.push('<text x="280" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#1B365D">Buffer pH</text>');
+    parts.push('<text x="14" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#1B365D" transform="rotate(-90 14 114)">Relative activity (1 / median s)</text>');
+    function line(series, color, dash) {
+      series = series.filter(function (r) { return r.point; });
+      if (!series.length) return;
+      if (series.length > 1) {
+        var pts = series.map(function (r) { return X(r.x).toFixed(1) + ',' + Y(r.point.y).toFixed(1); }).join(' ');
+        parts.push('<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.8"' + (dash ? ' stroke-dasharray="6 4"' : '') + '/>');
+      }
+      series.forEach(function (r) {
+        var xx = X(r.x), yy = Y(r.point.y);
+        var label = r.point.na ? 'N.A.' : r.point.y.toFixed(3);
+        parts.push('<circle cx="' + xx.toFixed(1) + '" cy="' + yy.toFixed(1) + '" r="4.5" fill="' + (r.point.na ? '#fff' : color) + '" stroke="' + color + '" stroke-width="2"/>');
+        parts.push('<text x="' + xx.toFixed(1) + '" y="' + (yy - 8).toFixed(1) + '" text-anchor="middle" font-size="8" font-weight="700" fill="' + color + '">' + label + '</text>');
+      });
+    }
+    line(rows.map(function (r) { return { x: r.x, point: r.X }; }), '#64748B', true);
+    line(rows.map(function (r) { return { x: r.x, point: r.Y }; }), '#006D77', false);
+    line(rows.map(function (r) { return { x: r.x, point: r.Z }; }), '#B45309', false);
+    var any = rows.some(function (r) { return r.X || r.Y || r.Z; });
+    if (!any) parts.push('<text x="280" y="110" text-anchor="middle" font-size="13" fill="#64748B">Type median times to draw the graph</text>');
+    parts.push('<rect x="168" y="6" width="350" height="28" rx="4" fill="#fff" stroke="#CBD5E1"/>');
+    parts.push('<line x1="178" y1="20" x2="200" y2="20" stroke="#64748B" stroke-width="2.4" stroke-dasharray="6 4"/>');
+    parts.push('<text x="204" y="23" font-size="10" fill="#334155">Brand X</text>');
+    parts.push('<line x1="268" y1="20" x2="290" y2="20" stroke="#006D77" stroke-width="2.6"/>');
+    parts.push('<text x="294" y="23" font-size="10" fill="#006D77">Brand Y</text>');
+    parts.push('<line x1="358" y1="20" x2="380" y2="20" stroke="#B45309" stroke-width="2.6"/>');
+    parts.push('<text x="384" y="23" font-size="10" fill="#B45309">Brand Z</text>');
+    parts.push('</svg>');
+    wrap.innerHTML = parts.join('');
+  }
+  function posterTitle() {
+    var title = plain(document.getElementById('titleText')) || 'poster';
+    var cls = '4' + plain(document.getElementById('classLetter'));
+    var group = plain(document.getElementById('stuGroup'));
+    return (cls + ' Group ' + group + ' — ' + title).replace(/\s+/g, ' ').trim().slice(0, 90);
+  }
+  function syncInputs() {
+    document.querySelectorAll('input').forEach(function (el) {
+      if (el.checked) el.setAttribute('checked', 'checked');
+      else el.removeAttribute('checked');
+    });
+  }
+  function reviewBits() {
+    var bits = [];
+    if (document.querySelectorAll('.poster .is-hint').length) bits.push('some boxes still show the grey instructions');
+    var over = [];
+    LIMITS.forEach(function (row) {
+      var el = document.getElementById(row[0]);
+      if (el && wordCount(el) > row[1]) over.push(row[2]);
+    });
+    if (over.length) bits.push('over the word limit (' + over.join(', ') + ')');
+    var any = Array.prototype.some.call(document.querySelectorAll('td.median'), function (td) {
+      return !!timeToRel(td.innerText);
+    });
+    if (!any) bits.push('no median times yet');
+    if (document.querySelectorAll('.photo-slot img').length < 3) bits.push('fewer than 3 photos');
+    return bits;
+  }
+  function confirmReady(action) {
+    var bits = reviewBits();
+    if (!bits.length) return true;
+    return confirm(action + ' anyway?\n\n' + bits.join('\n'));
+  }
+  function downloadHtml() {
+    refreshCounts();
+    if (!confirmReady('Download')) return;
+    syncInputs();
+    document.title = posterTitle();
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    var safe = posterTitle().replace(/[^\w]+/g, '_').replace(/^_|_$/g, '') || 'poster';
+    a.href = URL.createObjectURL(blob);
+    a.download = safe + '.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function addPhoto(slot, dataUrl) {
+    slot.innerHTML = '<img alt="Poster photo" src="' + dataUrl + '">';
+  }
+  function choosePhoto(slot) {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1000, w = img.width, h = img.height;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        addPhoto(slot, canvas.toDataURL('image/jpeg', 0.82));
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    };
+    input.click();
+  }
+  document.addEventListener('click', function (e) {
+    var slot = e.target.closest && e.target.closest('.photo-slot');
+    if (!slot || !posterEl().contains(slot)) return;
+    choosePhoto(slot);
+  });
+  document.addEventListener('focusin', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('is-hint')) return;
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(e.target);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+  document.addEventListener('input', function (e) {
+    var td = e.target.closest && e.target.closest('#resultBody td');
+    if (td) {
+      refreshRow(td.parentElement);
+      drawGraph();
+    }
+    refreshCounts();
+  });
+  document.getElementById('downloadHtml').onclick = downloadHtml;
+  document.getElementById('downloadPdf').onclick = function () {
+    refreshCounts();
+    if (!confirmReady('Download the PDF')) return;
+    syncInputs();
+    document.getElementById('printHelp').hidden = false;
+    setTimeout(function () { window.print(); }, 250);
+  };
+  document.getElementById('anotherGroup').onclick = function () {
+    if (confirm('Leave this poster and start again from the blank results table? Download this poster first if you still need it.')) location.reload();
+  };
+  document.querySelectorAll('.edit').forEach(function (el) { el.setAttribute('contenteditable', 'true'); });
+  drawGraph();
+  refreshCounts();
+})();
+</script>
+</body>
+</html>
