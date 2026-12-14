@@ -184,6 +184,18 @@
       </div>
     </article>
     <article class="card topic">
+      <span class="level">F.4 · 30 items · live</span>
+      <h3>F.4 Transpiration · 30 MC</h3>
+      <p id="count-f4-transpiration" class="muted">No submissions yet.</p>
+      <p>The F.4 worksheet. Two practices, Q1–16 and Q17–30. Question numbers match the Word worksheet.</p>
+      <div class="links">
+        <a class="btn primary" href="../f4-transpiration-30-mc/index.html?v=f4t30">Student practice</a>
+        <a class="btn ghost" href="../f4-transpiration-30-mc/teacher.html?v=f4t30">Item statistics</a>
+        <a class="btn word" href="papers/F4-transpiration-30-worksheet.docx">Word worksheet</a>
+        <a class="btn word" href="papers/F4-transpiration-30-answer-key.docx">Answer key</a>
+      </div>
+    </article>
+    <article class="card topic">
       <span class="level">36 items · live</span>
       <h3>Respiration</h3>
       <p id="count-respiration" class="muted">No submissions yet.</p>
@@ -441,6 +453,8 @@ function render() {
   if (elPlantNut) elPlantNut.textContent = paperCount("nutrition and gas exchange in plants");
   const elPlantTrans = document.getElementById("count-plant-transport");
   if (elPlantTrans) elPlantTrans.textContent = paperCount("transpiration, transport and support");
+  const elF4Trans = document.getElementById("count-f4-transpiration");
+  if (elF4Trans) elF4Trans.textContent = paperCount("f.4 transpiration 30");
 
   const stats = itemStats();
   document.getElementById("items").innerHTML = stats.length ? `
