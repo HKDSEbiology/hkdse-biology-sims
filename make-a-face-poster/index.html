@@ -70,11 +70,12 @@
     border: 1px solid rgba(255,255,255,0.4);
     border-radius: 12px;
     padding: 8px 12px;
-    min-width: 210px;
+    min-width: 280px;
     font-size: 13px;
     line-height: 1.55;
   }
-  .idcard b { display: inline-block; min-width: 72px; }
+  .name-slot { display: grid; grid-template-columns: 4.8rem 3.4rem 1fr; gap: 4px; align-items: baseline; }
+  .idcard b { font-size: 12px; }
   .edit { min-width: 1em; }
   .edit:hover { outline: 2px dashed #f08a12; outline-offset: 2px; }
   .edit:focus { outline: 2px solid #f08a12; outline-offset: 2px; background: #fff8e8; color: #16324a; }
@@ -180,7 +181,7 @@
     .poster { width: 400mm; box-shadow: none; }
     .edit:hover, .edit:focus { outline: none !important; background: transparent; color: inherit; }
     .is-hint { display: none !important; }
-    .name-slot:has(.is-hint) { display: none !important; }
+    .name-slot:has(.who.is-hint) { display: none !important; }
     .photo-slot { min-height: 38mm; }
     select { border: 0; appearance: none; padding: 0; background: transparent; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -197,7 +198,7 @@
 <div class="maker-bar">
   <h2>Making a Face — Open Day poster</h2>
   <ol>
-    <li>A group is <strong>2 or 3</strong> students. Leave student 3 blank if you are a pair.</li>
+    <li>A group is <strong>2 or 3</strong> students. Type a class beside each name. They can be from different classes. Leave student 3 blank if you are a pair.</li>
     <li>On <a href="../make-a-baby-app/chromosome-sim.html">Make a Baby</a>, fertilise, screenshot the child face, and crop it. Upload that crop on the left and your AI picture on the right.</li>
     <li>Choose the genotype, then <strong>choose the phenotype yourself</strong>. The poster does not fill the phenotype in for you.</li>
     <li>Tick what the AI did. Replace the grey limitation with your own sentence, 30 words or fewer: one trait it matched, and one feature it invented.</li>
@@ -220,10 +221,9 @@
     </div>
     <img class="art" src="images/header-dna.png" alt="">
     <div class="idcard">
-      <div><b>Class</b> <span class="edit" id="className" data-hint="e.g. 5A" contenteditable="true">e.g. 5A</span></div>
-      <div class="name-slot"><b>Student 1</b> <span class="edit" id="n1" data-hint="full name" contenteditable="true">full name</span></div>
-      <div class="name-slot"><b>Student 2</b> <span class="edit" id="n2" data-hint="full name" contenteditable="true">full name</span></div>
-      <div class="name-slot"><b>Student 3</b> <span class="edit" id="n3" data-hint="only if you have three" contenteditable="true">only if you have three</span></div>
+      <div class="name-slot"><b>Student 1</b> <span class="edit cls" id="c1" data-hint="class" contenteditable="true">class</span> <span class="edit who" id="n1" data-hint="name" contenteditable="true">name</span></div>
+      <div class="name-slot"><b>Student 2</b> <span class="edit cls" id="c2" data-hint="class" contenteditable="true">class</span> <span class="edit who" id="n2" data-hint="name" contenteditable="true">name</span></div>
+      <div class="name-slot"><b>Student 3</b> <span class="edit cls" id="c3" data-hint="class" contenteditable="true">class</span> <span class="edit who" id="n3" data-hint="if three" contenteditable="true">if three</span></div>
     </div>
   </header>
 
@@ -358,18 +358,24 @@
         "</tr>";
     }).join("");
   }
-  function groupNames() {
-    return ["n1", "n2", "n3"].map(function (id) {
-      var el = document.getElementById(id);
-      return isHint(el) ? "" : plain(el);
-    }).filter(Boolean);
+  function people() {
+    return [1, 2, 3].map(function (n) {
+      var clsEl = document.getElementById("c" + n);
+      var nameEl = document.getElementById("n" + n);
+      return {
+        cls: isHint(clsEl) ? "" : plain(clsEl),
+        name: isHint(nameEl) ? "" : plain(nameEl)
+      };
+    });
   }
   function posterTitle() {
     var baby = document.getElementById("babyName");
-    var cls = document.getElementById("className");
     var who = isHint(baby) ? "baby" : plain(baby);
-    var form = isHint(cls) ? "" : plain(cls);
-    return (form + " " + who + " Making a Face").replace(/\s+/g, " ").trim();
+    var forms = [];
+    people().forEach(function (p) {
+      if (p.cls && forms.indexOf(p.cls) < 0) forms.push(p.cls);
+    });
+    return (forms.join(" ") + " " + who + " Making a Face").replace(/\s+/g, " ").trim();
   }
   function markFields() {
     document.querySelectorAll("select").forEach(function (sel) {
@@ -385,7 +391,11 @@
   }
   function missing() {
     var bits = [];
-    if (groupNames().length < 2) bits.push("need two students (a third is optional)");
+    var rows = people();
+    var named = rows.filter(function (p) { return p.name; });
+    if (named.length < 2) bits.push("need two students (a third is optional)");
+    if (named.some(function (p) { return !p.cls; })) bits.push("each student needs their own class");
+    if (rows.some(function (p) { return p.cls && !p.name; })) bits.push("a class is filled in without a name");
     if (isHint(document.getElementById("babyName"))) bits.push("no baby name");
     var genoBlank = [];
     var phenoBlank = [];

@@ -156,28 +156,34 @@
     <form class="card" id="sheet">
       <h2>Data sheet</h2>
       <p class="note" id="handoff" hidden>Genotype brought across from the simulation. Check each row, name the baby, then add the AI picture.</p>
-      <div class="grid2">
-        <div>
-          <label for="className">Class</label>
-          <input id="className" name="className" required maxlength="16" placeholder="5A" autocomplete="off" />
-        </div>
-        <div>
-          <label for="babyName">Name of the baby</label>
-          <input id="babyName" name="babyName" required maxlength="40" placeholder="Baby’s name" autocomplete="off" />
-        </div>
+      <div>
+        <label for="babyName">Name of the baby</label>
+        <input id="babyName" name="babyName" required maxlength="40" placeholder="Baby’s name" autocomplete="off" />
       </div>
-      <p class="note">A group is 2 or 3 students. Leave Student 3 blank if you are a pair.</p>
+      <p class="note">A group is 2 or 3 students. Each student types their own class. They can be from different classes. Leave Student 3 blank if you are a pair.</p>
       <div class="grid2">
         <div>
-          <label for="name1">Student 1</label>
+          <label for="c1">Student 1 class</label>
+          <input id="c1" required maxlength="6" placeholder="5A" autocomplete="off" />
+        </div>
+        <div>
+          <label for="name1">Student 1 name</label>
           <input id="name1" required maxlength="40" autocomplete="name" />
         </div>
         <div>
-          <label for="name2">Student 2</label>
+          <label for="c2">Student 2 class</label>
+          <input id="c2" required maxlength="6" placeholder="5A" autocomplete="off" />
+        </div>
+        <div>
+          <label for="name2">Student 2 name</label>
           <input id="name2" required maxlength="40" autocomplete="name" />
         </div>
         <div>
-          <label for="name3">Student 3, if you have three</label>
+          <label for="c3">Student 3 class, if you have three</label>
+          <input id="c3" maxlength="6" placeholder="5B" autocomplete="off" />
+        </div>
+        <div>
+          <label for="name3">Student 3 name, if you have three</label>
           <input id="name3" maxlength="40" autocomplete="name" />
         </div>
       </div>
@@ -497,11 +503,19 @@
       ev.preventDefault();
       const btn = $("send");
       const { genotype } = chosen();
-      const names = ["name1", "name2", "name3"].map((id) => $(id).value.trim()).filter(Boolean);
-      if (names.length < 2) {
+      const people = [1, 2, 3].map((n) => ({
+        cls: $("c" + n).value.trim(),
+        name: $("name" + n).value.trim()
+      })).filter((p) => p.cls || p.name);
+      if (people.filter((p) => p.name).length < 2) {
         setStatus("Type the two or three students in your group.", "bad");
         return;
       }
+      if (people.some((p) => !p.cls || !p.name)) {
+        setStatus("Type a class and a name for each student. They can be from different classes.", "bad");
+        return;
+      }
+      const classes = [...new Set(people.map((p) => p.cls))];
       const missing = TRAITS.filter((t) => t.required && !genotype[t.id]);
       if (missing.length) {
         setStatus("Choose a genotype for " + missing[0].name + ".", "bad");
@@ -517,8 +531,8 @@
         const payload = {
           action: "submit",
           code: $("code").value,
-          className: $("className").value,
-          students: names.join(", "),
+          className: classes.join(",").slice(0, 16),
+          students: people.map((p) => p.cls + " " + p.name).join(", "),
           babyName: $("babyName").value,
           genotype,
           image: imageData
