@@ -508,7 +508,6 @@
   <nav class="series" aria-label="HKDSE Biology simulations">
     <a href="../index.html">Home · All simulations</a>
     <a class="on" href="chromosome-sim.html">Genetics · Make a Baby</a>
-    <a href="activity1.html">Activity 1 · Submit your baby</a>
     <a href="../probe-the-sensory-cortex.html">1 · Sensory Cortex</a>
     <a href="../probe-the-brain.html">2 · Motor Cortex</a>
   </nav>
@@ -520,7 +519,6 @@
         <ol>
           <li><strong>Step 1 — Select gametes:</strong> Click <em>one</em> allele in each pair for the sperm / egg (green), or use <strong>Random select</strong> to coin-flip all pairs at once.</li>
           <li><strong>Step 2 — Fertilise:</strong> When both parents show every pair selected, press <strong>FERTILISE</strong> to see the child’s phenotype.</li>
-          <li><strong>Step 3 — Save the face:</strong> Press <strong>Save face picture</strong>. That file is a crop of this face. Upload it beside your AI picture on the <a href="../openday-practical-posters/?team=FACE">Open Day poster</a>.</li>
         </ol>
         <p style="margin-top:0.55rem">
           Basic mode uses <strong>monogenic</strong> traits only (8 pairs). Dominance is already built into each allele (capital = dominant), so you only choose which allele is inherited.
@@ -649,11 +647,6 @@
   <div class="panel" id="result-panel">
     <h2 id="result-heading" style="color:var(--text);margin-bottom:0.45rem;font-size:0.92rem">Genotype → phenotype</h2>
     <div id="geno-notes">After fertilisation, alleles from both gametes combine and the face shows the resulting phenotype.</div>
-    <p id="submit-baby-row" hidden style="margin:0.75rem 0 0;text-align:center">
-      <button type="button" id="save-face" style="background:#1f7a6c;color:#fff;border-color:#1f7a6c">Save face picture</button>
-      <a id="submit-baby" href="activity1.html" style="display:inline-block;text-decoration:none;font-weight:700;background:#1f7a6c;color:#fff;padding:0.55rem 0.95rem;border-radius:0.5rem;margin-left:0.4rem">Activity 1 sheet</a>
-      <a href="../openday-practical-posters/?team=FACE" style="display:inline-block;text-decoration:none;font-weight:700;background:#0f4c5c;color:#fff;padding:0.55rem 0.95rem;border-radius:0.5rem;margin-left:0.4rem">Open Day poster</a>
-    </p>
   </div>
 
   <div class="table-wrap panel" id="table-basic">
@@ -669,12 +662,7 @@
       A dominant phenotype appears if at least one dominant allele is present.
     </p>
         <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.65rem;line-height:1.45" id="worksheet-basic-hint">
-      After fertilisation, press <strong style="color:var(--text)">Save face picture</strong>.
-      That file is a crop of this face.
-      Submit the group on the <a href="activity1.html">Activity 1 sheet</a>,
-      and put the crop beside the AI picture on the
-      <a href="../openday-practical-posters/?team=FACE">Open Day poster</a>.
-      The printable worksheet is still below —
+      Classroom Activity 1 worksheet (with printable chromosome cut-outs) is available below —
       press <strong style="color:var(--text)">Show Activity 1 worksheet</strong> when you need it.
     </p>
     <table>
@@ -1825,24 +1813,6 @@
         </div>`;
     }
 
-    function offerSubmission(rows) {
-      const el = document.getElementById("submit-baby-row");
-      if (!el) return;
-      el.hidden = false;
-      const link = document.getElementById("submit-baby");
-      if (rows && rows.length) {
-        const genotypes = {};
-        rows.forEach((r) => {
-          if (r.zygote && r.zygote !== "—") genotypes[String(r.pair)] = r.zygote;
-        });
-        sessionStorage.setItem("makeAFaceHandoff", JSON.stringify({ genotypes: genotypes }));
-        if (link) link.textContent = "Submit this baby — name, genotype, phenotype and an AI picture";
-      } else {
-        sessionStorage.removeItem("makeAFaceHandoff");
-        if (link) link.textContent = "Activity 1 sheet — submit baby name, genotype, phenotype and an AI picture";
-      }
-    }
-
     async function fertilise() {
       const status = document.getElementById("status");
       status.textContent = "Generating…";
@@ -1867,7 +1837,6 @@
           if (heading) heading.textContent = "Genotype → phenotype (Advanced)";
           document.getElementById("geno-notes").innerHTML =
             renderAdvancedResultHtml(alleleByPair, comps);
-          offerSubmission(null);
           status.textContent = "Done — Part A = monogenic (like Basic); Part B = polygenic colour traits.";
           status.className = "status ok";
           updateStepRail(4);
@@ -1912,7 +1881,6 @@
             rows,
             "Dominant alleles usually decide the look; recessive traits need two recessive alleles. Sex is set by whether the sperm brings X or Y."
           );
-          offerSubmission(rows);
           status.textContent = "Done — see the allele → genotype → phenotype table below.";
           status.className = "status ok";
           updateStepRail(2);
@@ -1980,9 +1948,6 @@
     }
 
     function clearChildFace() {
-      const submitRow = document.getElementById("submit-baby-row");
-      if (submitRow) submitRow.hidden = true;
-      try { sessionStorage.removeItem("makeAFaceHandoff"); } catch (err) {}
       const placeholder = document.getElementById("child-placeholder");
       const wrap = document.getElementById("child-face-wrap");
       const label = document.getElementById("child-face-label");
@@ -2121,49 +2086,6 @@
     document.getElementById("dad-reset").onclick = () => resetParent(dad);
     document.getElementById("mom-reset").onclick = () => resetParent(mom);
     document.getElementById("fertilise").onclick = fertilise;
-    function downloadCanvas(canvas) {
-      var a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = "make-a-baby-face.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-    document.getElementById("save-face").onclick = function () {
-      var src = document.getElementById("face");
-      try {
-        var w = src.width, h = src.height;
-        var pixels = src.getContext("2d").getImageData(0, 0, w, h).data;
-        var minX = w, minY = h, maxX = 0, maxY = 0, found = false;
-        for (var y = 0; y < h; y++) {
-          for (var x = 0; x < w; x++) {
-            var i = (y * w + x) * 4;
-            if (pixels[i + 3] < 16) continue;
-            if (pixels[i] > 248 && pixels[i + 1] > 248 && pixels[i + 2] > 248) continue;
-            found = true;
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-            if (x > maxX) maxX = x;
-            if (y > maxY) maxY = y;
-          }
-        }
-        if (!found) return;
-        var pad = 16;
-        minX = Math.max(0, minX - pad);
-        minY = Math.max(0, minY - pad);
-        maxX = Math.min(w - 1, maxX + pad);
-        maxY = Math.min(h - 1, maxY + pad);
-        var cw = maxX - minX + 1, ch = maxY - minY + 1;
-        var out = document.createElement("canvas");
-        out.width = cw;
-        out.height = ch;
-        out.getContext("2d").drawImage(src, minX, minY, cw, ch, 0, 0, cw, ch);
-        downloadCanvas(out);
-      } catch (err) {
-        try { downloadCanvas(src); }
-        catch (err2) { window.alert("The face could not be saved from this browser. Take a screenshot of the child face, crop it, and upload that file on the poster."); }
-      }
-    };
 
     function printActivity1Worksheet() {
       const ws = document.getElementById("activity1-worksheet");
