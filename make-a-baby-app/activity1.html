@@ -388,15 +388,21 @@
 
     async function api(path, payload) {
       if (!WEB_APP) throw new Error("The submission service is not connected yet.");
-      const res = await fetch(payload ? WEB_APP : WEB_APP + path, payload ? {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      } : { method: "GET" });
+      const closed = "The class wall is not open yet. You can still fill the sheet and copy the picture prompt. Ask your teacher to allow the submission script once.";
+      let res;
+      try {
+        res = await fetch(payload ? WEB_APP : WEB_APP + path, payload ? {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        } : { method: "GET" });
+      } catch (e) {
+        throw new Error(closed);
+      }
       const text = await res.text();
       try { return JSON.parse(text); }
-      catch (e) { throw new Error("The class wall is not open yet. You can still fill the sheet and copy the picture prompt. Ask your teacher to allow the submission script once."); }
+      catch (e) { throw new Error(closed); }
     }
 
     async function loadWall() {
