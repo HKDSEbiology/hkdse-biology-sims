@@ -50,8 +50,9 @@
   }
   .header h1 { margin: 0; font-size: 28px; line-height: 1.1; }
   .header p { margin: 4px 0 0; color: #CBD5E1; font-size: 14px; }
-  .names { text-align: right; font-size: 14px; line-height: 1.55; min-width: 280px; }
+  .names { text-align: right; font-size: 14px; line-height: 1.55; min-width: 220px; }
   .names .row { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  .name-slot { white-space: nowrap; }
   .edit { min-width: 1em; }
   .edit:hover { outline: 2px dashed #D97706; outline-offset: 2px; }
   .edit:focus { outline: 2px solid #D97706; outline-offset: 2px; background: #FFFBEB; color: #1E293B; }
@@ -59,20 +60,30 @@
   .header .is-hint { color: #FDE68A; }
   .main {
     display: grid;
-    grid-template-columns: 0.9fr 1.25fr;
+    grid-template-columns: 1.05fr 1.15fr;
     gap: 14px;
     padding: 14px;
     align-items: start;
   }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .photo-slot {
     border: 2px dashed #94A3B8; border-radius: 10px; background: #F8FAFC;
-    min-height: 420px; aspect-ratio: 3 / 4;
+    min-height: 220px; aspect-ratio: 1;
     display: flex; align-items: center; justify-content: center;
-    text-align: center; color: #64748B; font-size: 16px; font-weight: 700;
-    cursor: pointer; position: relative; overflow: hidden;
+    text-align: center; color: #64748B; font-size: 15px; font-weight: 700;
+    cursor: pointer; position: relative; overflow: hidden; padding: 8px;
   }
-  .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .photo-slot img { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; background: #fff; }
+  .slot-label { margin: 6px 0 0; font-size: 13px; font-weight: 800; color: #1B365D; letter-spacing: 0.02em; }
   .caption { margin-top: 8px; font-size: 14px; line-height: 1.4; }
+  .ai-note {
+    margin-top: 12px; background: #F8FAFC; border-left: 5px solid #D97706;
+    border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.4;
+  }
+  .ai-note h3 { margin: 0 0 4px; font-size: 16px; color: #1B365D; }
+  .ai-note .q { margin: 0 0 8px; font-weight: 800; color: #0F172A; }
+  .ai-note p { margin: 0 0 8px; }
+  .ai-note .limit { margin: 0; }
   .baby-name { font-size: 34px; line-height: 1.1; margin: 0 0 6px; color: #1B365D; }
   .lead { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -94,15 +105,16 @@
     .poster { width: 400mm; box-shadow: none; }
     .edit:hover, .edit:focus { outline: none !important; background: transparent; color: inherit; }
     .is-hint { display: none !important; }
+    .name-slot:has(.is-hint) { display: none !important; }
     tr.empty { display: none; }
     select { border: 0; appearance: none; padding: 0; background: transparent; color: inherit; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
   @media (max-width: 900px) {
-    .main { grid-template-columns: 1fr; }
+    .main, .pair { grid-template-columns: 1fr; }
     .header { flex-direction: column; align-items: flex-start; }
     .names, .names .row { text-align: left; justify-content: flex-start; }
-    .photo-slot { min-height: 280px; }
+    .photo-slot { min-height: 220px; }
   }
 </style>
 </head>
@@ -110,10 +122,12 @@
 <div class="maker-bar">
   <h2>Making a Face — Open Day poster</h2>
   <ol>
-    <li>Type the class, every student in the group, and the baby’s name. Click the gold writing.</li>
-    <li>Choose the genotype for each trait. The phenotype fills in from the activity table. Bonus rows can stay blank.</li>
-    <li>Click the photo and upload the picture your group made. It can be drawn by your own AI: a school portrait of this child at 15.</li>
-    <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong>. Put the poster up for Open Day.</li>
+    <li>A group is <strong>2 or 3</strong> students. Leave student 3 blank if you are a pair. Type the class and the baby’s name.</li>
+    <li>On <a href="../make-a-baby-app/chromosome-sim.html" style="color:#fff">Make a Baby</a>, fertilise, then press <strong>Save face picture</strong>. That file is already cropped to the face. Upload it on the left.</li>
+    <li>Upload your own AI picture on the right: a school portrait of this child at 15, drawn from the phenotype.</li>
+    <li>Choose each genotype. The phenotype fills in. Bonus rows can stay blank.</li>
+    <li>How to present the AI comment: stand between the two faces, read the question, point to one trait both faces show, then one feature only the AI invented, then read the limitation once. Do not add a fourth sentence.</li>
+    <li>Download the HTML file and the PDF. Paper A3, landscape.</li>
   </ol>
   <div class="maker-actions">
     <button type="button" class="primary" id="downloadPdf">Download PDF</button>
@@ -133,20 +147,32 @@
     <div class="names">
       <div><strong>Class</strong> <span class="edit" id="className" data-hint="class" contenteditable="true">class</span></div>
       <div class="row">
-        <span><strong>1</strong> <span class="edit" id="n1" data-hint="Student 1" contenteditable="true">Student 1</span></span>
-        <span><strong>2</strong> <span class="edit" id="n2" data-hint="Student 2" contenteditable="true">Student 2</span></span>
-      </div>
-      <div class="row">
-        <span><strong>3</strong> <span class="edit" id="n3" data-hint="Student 3" contenteditable="true">Student 3</span></span>
-        <span><strong>4</strong> <span class="edit" id="n4" data-hint="Student 4" contenteditable="true">Student 4</span></span>
+        <span class="name-slot"><strong>1</strong> <span class="edit" id="n1" data-hint="Student 1" contenteditable="true">Student 1</span></span>
+        <span class="name-slot"><strong>2</strong> <span class="edit" id="n2" data-hint="Student 2" contenteditable="true">Student 2</span></span>
+        <span class="name-slot"><strong>3</strong> <span class="edit" id="n3" data-hint="3rd student, if you have three" contenteditable="true">3rd student, if you have three</span></span>
       </div>
     </div>
   </div>
 
   <div class="main">
     <div>
-      <div class="photo-slot" id="photoSlot">Click to upload the AI picture<br>of your baby at 15</div>
-      <div class="caption"><strong>Our child at 15.</strong> <span class="edit" id="photoCap" data-hint="Add a short caption if you want one." contenteditable="true">The face was drawn from the phenotype below. The picture can be made with our own AI.</span></div>
+      <div class="pair">
+        <div>
+          <div class="photo-slot" id="simSlot">Click to upload the cropped face<br>from Make a Baby</div>
+          <p class="slot-label">Chromosome face</p>
+        </div>
+        <div>
+          <div class="photo-slot" id="aiSlot">Click to upload the AI picture<br>of this child at 15</div>
+          <p class="slot-label">AI face</p>
+        </div>
+      </div>
+      <div class="ai-note">
+        <h3>Ask visitors this</h3>
+        <p class="q">Which traits from our genotype can you see in both faces, and which did the AI add by itself?</p>
+        <p><strong>Both faces</strong><br><span class="edit" id="bothFaces" data-hint="one trait from the table, such as a square face" contenteditable="true">one trait from the table, such as a square face</span></p>
+        <p><strong>Only the AI face</strong><br><span class="edit" id="aiOnly" data-hint="one feature we did not inherit, such as hair colour or a smile" contenteditable="true">one feature we did not inherit, such as hair colour or a smile</span></p>
+        <p class="limit"><strong>Limitation.</strong> The AI was given words, not alleles. It does not inherit chromosomes, so a similar face is not proof of the genotype. Skin tone, hair colour and expression were never in our genes.</p>
+      </div>
     </div>
     <div>
       <h2 class="baby-name">Meet <span class="edit" id="babyName" data-hint="the baby’s name" contenteditable="true">the baby’s name</span></h2>
@@ -222,7 +248,7 @@
     });
   }
   function groupNames() {
-    return ["n1", "n2", "n3", "n4"].map(function (id) {
+    return ["n1", "n2", "n3"].map(function (id) {
       var el = document.getElementById(id);
       return isHint(el) ? "" : plain(el);
     }).filter(Boolean);
@@ -244,7 +270,7 @@
   }
   function missing() {
     var bits = [];
-    if (groupNames().length < 2) bits.push("fewer than two student names");
+    if (groupNames().length < 2) bits.push("need two students (a third is optional)");
     var baby = document.getElementById("babyName");
     if (isHint(baby)) bits.push("no baby name");
     var need = TRAITS.filter(function (t) { return t.required; });
@@ -253,7 +279,10 @@
       return !sel || !sel.value;
     });
     if (blank.length) bits.push("genotype still blank for " + blank.map(function (t) { return t.name; }).join(", "));
-    if (!document.querySelector("#photoSlot img")) bits.push("no AI picture yet");
+    if (!document.querySelector("#simSlot img")) bits.push("no Make a Baby face yet");
+    if (!document.querySelector("#aiSlot img")) bits.push("no AI picture yet");
+    if (isHint(document.getElementById("bothFaces"))) bits.push("the matching trait is still the suggestion");
+    if (isHint(document.getElementById("aiOnly"))) bits.push("the AI-only feature is still the suggestion");
     return bits;
   }
   function confirmReady(action) {
@@ -278,10 +307,10 @@
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
   }
-  function addPhoto(dataUrl) {
-    document.getElementById("photoSlot").innerHTML = '<img alt="AI picture of the baby" src="' + dataUrl + '">';
+  function addPhoto(slot, dataUrl, alt) {
+    slot.innerHTML = '<img alt="' + alt + '" src="' + dataUrl + '">';
   }
-  function choosePhoto() {
+  function choosePhoto(slot, alt) {
     var input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
@@ -306,7 +335,7 @@
           quality -= 0.08;
           data = canvas.toDataURL("image/jpeg", quality);
         }
-        addPhoto(data);
+        addPhoto(slot, data, alt);
         URL.revokeObjectURL(url);
       };
       img.src = url;
@@ -315,7 +344,12 @@
   }
 
   buildRows();
-  document.getElementById("photoSlot").addEventListener("click", choosePhoto);
+  document.getElementById("simSlot").addEventListener("click", function () {
+    choosePhoto(document.getElementById("simSlot"), "Chromosome face from Make a Baby");
+  });
+  document.getElementById("aiSlot").addEventListener("click", function () {
+    choosePhoto(document.getElementById("aiSlot"), "AI picture of the child at 15");
+  });
   document.getElementById("traitBody").addEventListener("change", refreshTraits);
   document.addEventListener("focusin", function (e) {
     if (!e.target.classList || !e.target.classList.contains("is-hint")) return;

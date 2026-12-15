@@ -136,7 +136,7 @@
         <li>From each homologous pair, pick <strong>one</strong> chromosome at random. That is the gamete. Record the two alleles that meet in the zygote — the genotype.</li>
         <li>Use Table 1 to translate each genotype into a phenotype. Name the baby and record the sex (XX female, XY male).</li>
         <li>Copy the picture prompt into an AI image tool. Ask for a school portrait of this child at about 15. Upload that picture here with the names, genotype and phenotype.</li>
-        <li>For Open Day, make the poster as well: <a href="../openday-practical-posters/?team=FACE">Making a Face poster</a>. Same group names, genotype, phenotype and your own AI picture, laid out to put on the wall.</li>
+        <li>For Open Day, make the poster as well: <a href="../openday-practical-posters/?team=FACE">Making a Face poster</a>. Upload the saved Make a Baby face beside your AI picture, then write one matching trait, one feature the AI added, and keep the limitation.</li>
       </ol>
       <p class="note">Rows marked bonus are the optional traits on the paper sheet. Basic mode of the simulation covers the eight required traits. Forehead freckles use alleles <strong>2</strong> (dominant) and <strong>1</strong> (recessive). Cheek freckles use <strong>4</strong> (dominant) and <strong>3</strong> (recessive). On some paper copies those letters were printed as @ and $.</p>
     </section>
@@ -166,7 +166,7 @@
           <input id="babyName" name="babyName" required maxlength="40" placeholder="Baby’s name" autocomplete="off" />
         </div>
       </div>
-      <p class="note">This is group work. Type every student in the group.</p>
+      <p class="note">A group is 2 or 3 students. Leave Student 3 blank if you are a pair.</p>
       <div class="grid2">
         <div>
           <label for="name1">Student 1</label>
@@ -177,12 +177,8 @@
           <input id="name2" required maxlength="40" autocomplete="name" />
         </div>
         <div>
-          <label for="name3">Student 3</label>
+          <label for="name3">Student 3, if you have three</label>
           <input id="name3" maxlength="40" autocomplete="name" />
-        </div>
-        <div>
-          <label for="name4">Student 4</label>
-          <input id="name4" maxlength="40" autocomplete="name" />
         </div>
       </div>
       <div class="grid2">
@@ -501,9 +497,9 @@
       ev.preventDefault();
       const btn = $("send");
       const { genotype } = chosen();
-      const names = ["name1", "name2", "name3", "name4"].map((id) => $(id).value.trim()).filter(Boolean);
+      const names = ["name1", "name2", "name3"].map((id) => $(id).value.trim()).filter(Boolean);
       if (names.length < 2) {
-        setStatus("Type at least two students. This is group work.", "bad");
+        setStatus("Type the two or three students in your group.", "bad");
         return;
       }
       const missing = TRAITS.filter((t) => t.required && !genotype[t.id]);
