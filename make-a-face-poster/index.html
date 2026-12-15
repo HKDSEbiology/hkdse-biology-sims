@@ -34,6 +34,8 @@
   }
   .maker-bar button.primary { background: #f08a12; color: #fff; }
   .print-help { margin-top: 8px; background: #fff6df; color: #16324a; border-radius: 6px; padding: 8px 10px; font-weight: 600; }
+  .teacher-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 8px; margin: 6px 0; }
+  .teacher-row button { font: inherit; font-size: 13px; font-weight: 700; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; background: #fff; color: #083f45; }
   .poster {
     width: min(400mm, 100%);
     background: #f4f7f8;
@@ -211,13 +213,30 @@
     <li>On <a href="../make-a-baby-app/chromosome-sim.html">Make a Baby</a>, fertilise, screenshot the child face, and crop it. Upload that crop on the left and your AI picture on the right.</li>
     <li>Choose the genotype, then <strong>choose the phenotype yourself</strong>. The poster does not fill the phenotype in for you.</li>
     <li>Tick what the AI did. Replace the grey limitation with your own sentence, 30 words or fewer: one trait it matched, and one feature it invented.</li>
-    <li>Download the PDF. Paper A3, landscape, background graphics on.</li>
+    <li>Download the PDF. Paper A3, landscape, background graphics on. Then <strong>Send to teacher</strong> with the activity code so the HTML is in the teacher folder. The teacher prints the PDF from that file.</li>
   </ol>
   <div class="maker-actions">
     <button type="button" class="primary" id="downloadPdf">Download PDF</button>
     <button type="button" id="downloadHtml">Download HTML file</button>
+    <button type="button" id="sendTeacher">Send to teacher</button>
     <button type="button" id="anotherGroup">Start a different group's poster</button>
   </div>
+  <p style="margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="font-weight:700">Activity code
+      <input id="code" maxlength="40" autocomplete="off" style="margin-left:6px;font:inherit;padding:4px 8px;border:0;border-radius:6px">
+    </label>
+    <span id="sendStatus"></span>
+  </p>
+  <details style="margin-top:8px">
+    <summary>Teacher — collect HTML and print PDF</summary>
+    <p style="margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <label>PIN
+        <input id="pin" type="password" maxlength="40" autocomplete="off" style="margin-left:6px;font:inherit;padding:4px 8px;border:0;border-radius:6px">
+      </label>
+      <button type="button" id="loadTeacher">Show posters</button>
+    </p>
+    <div id="teacherList" style="margin-top:8px"></div>
+  </details>
   <div class="print-help" id="printHelp" hidden>When the print window opens, choose <strong>Save as PDF</strong>. Paper <strong>A3</strong>, <strong>Landscape</strong>. Tick <strong>Background graphics</strong>.</div>
 </div>
 
@@ -439,23 +458,120 @@
     if (!bits.length) return true;
     return confirm(action + " anyway?\n\n" + bits.join("\n"));
   }
-  function downloadHtml() {
-    paintHints();
-    if (!confirmReady("Download")) return;
+  var WEB_APP = "https://script.google.com/macros/s/AKfycbzMsuFYKbL64UzNLThMmmu-8NZO7NcWMkoEdvps7GRoksW8BpUjMgylRWzvUYSIoiV4/exec";
+  var CLOSED = "The teacher folder is not open yet. Download the HTML and PDF on this laptop, then ask your teacher to allow the submission script once.";
+  function posterHtml() {
     markFields();
     document.title = posterTitle();
     var restoreArt = inlineArt();
     var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     restoreArt();
-    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    return html;
+  }
+  function saveName() {
+    return posterTitle().replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") || "making-a-face";
+  }
+  function downloadBlob(name, blob) {
     var a = document.createElement("a");
-    var safe = posterTitle().replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") || "making-a-face";
     a.href = URL.createObjectURL(blob);
-    a.download = safe + ".html";
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function downloadHtml() {
+    paintHints();
+    if (!confirmReady("Download")) return;
+    downloadBlob(saveName() + ".html", new Blob([posterHtml()], { type: "text/html;charset=utf-8" }));
+  }
+  function setSend(text, ok) {
+    var el = document.getElementById("sendStatus");
+    el.textContent = text;
+    el.style.color = ok ? "#b8f3d2" : "#ffd7a8";
+  }
+  function api(payload) {
+    return fetch(WEB_APP, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (res) { return res.text(); }).then(function (text) {
+      try { return JSON.parse(text); }
+      catch (err) { throw new Error(CLOSED); }
+    }).catch(function () { throw new Error(CLOSED); });
+  }
+  function groupPayload() {
+    var rows = people().filter(function (p) { return p.name; });
+    var classes = [];
+    rows.forEach(function (p) {
+      if (p.cls && classes.indexOf(p.cls) < 0) classes.push(p.cls);
+    });
+    return {
+      className: classes.join(", ").slice(0, 40),
+      students: rows.map(function (p) { return (p.cls ? p.cls + " " : "") + p.name; }).join(", "),
+      babyName: isHint(document.getElementById("babyName")) ? "" : plain(document.getElementById("babyName"))
+    };
+  }
+  function sendTeacher() {
+    paintHints();
+    if (!confirmReady("Send to teacher")) return;
+    var code = (document.getElementById("code").value || "").trim();
+    if (!code) {
+      setSend("Type the activity code from your teacher.", false);
+      return;
+    }
+    setSend("Sending…", true);
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem("makeAFacePosterMine") || "{}"); } catch (err) { saved = {}; }
+    var pack = groupPayload();
+    api({
+      action: "poster",
+      code: code,
+      className: pack.className,
+      students: pack.students,
+      babyName: pack.babyName,
+      html: posterHtml(),
+      id: saved.id || "",
+      token: saved.token || ""
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error((data && data.error) || CLOSED);
+      localStorage.setItem("makeAFacePosterMine", JSON.stringify({ id: data.id, token: data.token }));
+      setSend(data.updated ? "Updated in the teacher folder." : "Sent. Your teacher can download the HTML and print the PDF.", true);
+    }).catch(function (err) {
+      setSend(err.message || CLOSED, false);
+    });
+  }
+  function takeHtml(id, filename, openPrint) {
+    var pin = document.getElementById("pin").value;
+    return api({ action: "posterhtml", pin: pin, id: id }).then(function (data) {
+      if (!data || !data.ok) throw new Error((data && data.error) || "Could not open that poster.");
+      var blob = new Blob([data.html], { type: "text/html;charset=utf-8" });
+      var name = data.filename || filename || "making-a-face.html";
+      if (openPrint) {
+        var url = URL.createObjectURL(blob);
+        var win = window.open(url, "_blank");
+        if (win) setTimeout(function () { try { win.print(); } catch (err) {} }, 800);
+        else downloadBlob(name, blob);
+        return;
+      }
+      downloadBlob(name, blob);
+    });
+  }
+  function showPosters(list, folderUrl) {
+    var box = document.getElementById("teacherList");
+    if (!list || !list.length) {
+      box.textContent = "No posters yet.";
+      return;
+    }
+    box.innerHTML = (folderUrl ? '<p><a href="' + folderUrl + '" style="color:#fff">Open the Drive folder</a></p>' : "") +
+      list.map(function (p) {
+        return '<div class="teacher-row" data-id="' + p.id + '">' +
+          "<div><strong>" + (p.babyName || "baby") + "</strong><br>" + (p.className || "") + " · " + (p.students || "") + "<br>" + (p.updated || p.created || "") + "</div>" +
+          '<button type="button" data-act="html">Download HTML</button>' +
+          '<button type="button" data-act="pdf">Open to print PDF</button>' +
+          '<button type="button" data-act="del">Delete</button></div>';
+      }).join("");
   }
   function addPhoto(slot, dataUrl, alt) {
     slot.innerHTML = '<img class="photo" alt="' + alt + '" src="' + dataUrl + '">';
@@ -526,6 +642,33 @@
   document.addEventListener("input", paintHints);
   document.querySelector(".ticks").addEventListener("change", paintHints);
   document.getElementById("downloadHtml").onclick = downloadHtml;
+  document.getElementById("sendTeacher").onclick = sendTeacher;
+  document.getElementById("loadTeacher").onclick = function () {
+    var box = document.getElementById("teacherList");
+    box.textContent = "Loading…";
+    api({ action: "posters", pin: document.getElementById("pin").value }).then(function (data) {
+      if (!data || !data.ok) throw new Error((data && data.error) || "Could not load posters.");
+      showPosters(data.posters, data.folderUrl);
+    }).catch(function (err) {
+      box.textContent = err.message;
+    });
+  };
+  document.getElementById("teacherList").addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    var row = btn.closest("[data-id]");
+    if (!row) return;
+    var id = row.getAttribute("data-id");
+    var act = btn.getAttribute("data-act");
+    if (act === "del") {
+      if (!confirm("Delete this poster from the teacher folder?")) return;
+      api({ action: "posterdelete", pin: document.getElementById("pin").value, id: id }).then(function () {
+        document.getElementById("loadTeacher").click();
+      }).catch(function (err) { alert(err.message); });
+      return;
+    }
+    takeHtml(id, null, act === "pdf").catch(function (err) { alert(err.message); });
+  });
   document.getElementById("downloadPdf").onclick = function () {
     paintHints();
     if (!confirmReady("Download the PDF")) return;
