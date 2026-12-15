@@ -135,7 +135,8 @@
         <li>Open <a href="chromosome-sim.html">Make a Baby</a> in <strong>Basic</strong> mode, or use the paper chromosomes (pink = mother, blue = father). Line the pairs up by chromosome number.</li>
         <li>From each homologous pair, pick <strong>one</strong> chromosome at random. That is the gamete. Record the two alleles that meet in the zygote — the genotype.</li>
         <li>Use Table 1 to translate each genotype into a phenotype. Name the baby and record the sex (XX female, XY male).</li>
-        <li>Copy the picture prompt into an AI image tool. Ask for a school portrait of this child at about 15. Upload that picture here with the name, genotype and phenotype.</li>
+        <li>Copy the picture prompt into an AI image tool. Ask for a school portrait of this child at about 15. Upload that picture here with the names, genotype and phenotype.</li>
+        <li>For Open Day, make the poster as well: <a href="../openday-practical-posters/?team=FACE">Making a Face poster</a>. Same group names, genotype, phenotype and your own AI picture, laid out to put on the wall.</li>
       </ol>
       <p class="note">Rows marked bonus are the optional traits on the paper sheet. Basic mode of the simulation covers the eight required traits. Forehead freckles use alleles <strong>2</strong> (dominant) and <strong>1</strong> (recessive). Cheek freckles use <strong>4</strong> (dominant) and <strong>3</strong> (recessive). On some paper copies those letters were printed as @ and $.</p>
     </section>
@@ -161,15 +162,30 @@
           <input id="className" name="className" required maxlength="16" placeholder="5A" autocomplete="off" />
         </div>
         <div>
-          <label for="students">Your name (group names are fine)</label>
-          <input id="students" name="students" required maxlength="80" placeholder="Amy, Beth" autocomplete="name" />
-        </div>
-      </div>
-      <div class="grid2">
-        <div>
           <label for="babyName">Name of the baby</label>
           <input id="babyName" name="babyName" required maxlength="40" placeholder="Baby’s name" autocomplete="off" />
         </div>
+      </div>
+      <p class="note">This is group work. Type every student in the group.</p>
+      <div class="grid2">
+        <div>
+          <label for="name1">Student 1</label>
+          <input id="name1" required maxlength="40" autocomplete="name" />
+        </div>
+        <div>
+          <label for="name2">Student 2</label>
+          <input id="name2" required maxlength="40" autocomplete="name" />
+        </div>
+        <div>
+          <label for="name3">Student 3</label>
+          <input id="name3" maxlength="40" autocomplete="name" />
+        </div>
+        <div>
+          <label for="name4">Student 4</label>
+          <input id="name4" maxlength="40" autocomplete="name" />
+        </div>
+      </div>
+      <div class="grid2">
         <div>
           <label for="code">Activity code from your teacher</label>
           <input id="code" name="code" required maxlength="40" autocomplete="off" />
@@ -484,7 +500,12 @@
     $("sheet").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const btn = $("send");
-      const { genotype, lines } = chosen();
+      const { genotype } = chosen();
+      const names = ["name1", "name2", "name3", "name4"].map((id) => $(id).value.trim()).filter(Boolean);
+      if (names.length < 2) {
+        setStatus("Type at least two students. This is group work.", "bad");
+        return;
+      }
       const missing = TRAITS.filter((t) => t.required && !genotype[t.id]);
       if (missing.length) {
         setStatus("Choose a genotype for " + missing[0].name + ".", "bad");
@@ -501,7 +522,7 @@
           action: "submit",
           code: $("code").value,
           className: $("className").value,
-          students: $("students").value,
+          students: names.join(", "),
           babyName: $("babyName").value,
           genotype,
           image: imageData

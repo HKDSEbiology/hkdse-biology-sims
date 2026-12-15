@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Day poster — Making a Face</title>
+<style>
+  @page { size: A3 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    background: #E2E8F0;
+    color: #1E293B;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+  .maker-bar {
+    position: sticky; top: 0; z-index: 30;
+    width: min(400mm, 100%);
+    background: #1B365D; color: #fff;
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; line-height: 1.4;
+  }
+  .maker-bar h2 { margin: 0 0 4px; font-size: 20px; }
+  .maker-bar ol { margin: 4px 0 8px 18px; }
+  .maker-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .maker-bar button {
+    font: inherit; font-size: 15px; font-weight: 700;
+    border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer;
+    background: #fff; color: #1B365D;
+  }
+  .maker-bar button.primary { background: #D97706; color: #fff; }
+  .print-help { margin-top: 8px; background: #FFF8E7; color: #1E293B; border-radius: 6px; padding: 8px 10px; font-weight: 600; }
+  .poster {
+    width: min(400mm, 100%);
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    display: flex; flex-direction: column;
+  }
+  .header {
+    background: #1B365D; color: #fff; padding: 14px 18px;
+    display: flex; justify-content: space-between; gap: 16px; align-items: center;
+    border-bottom: 5px solid #006D77;
+  }
+  .badge {
+    background: #D97706; font-weight: 800; letter-spacing: 1px;
+    padding: 8px 12px; border-radius: 6px; white-space: nowrap;
+  }
+  .header h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+  .header p { margin: 4px 0 0; color: #CBD5E1; font-size: 14px; }
+  .names { text-align: right; font-size: 14px; line-height: 1.55; min-width: 280px; }
+  .names .row { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  .edit { min-width: 1em; }
+  .edit:hover { outline: 2px dashed #D97706; outline-offset: 2px; }
+  .edit:focus { outline: 2px solid #D97706; outline-offset: 2px; background: #FFFBEB; color: #1E293B; }
+  .is-hint { color: #94A3B8; }
+  .header .is-hint { color: #FDE68A; }
+  .main {
+    display: grid;
+    grid-template-columns: 0.9fr 1.25fr;
+    gap: 14px;
+    padding: 14px;
+    align-items: start;
+  }
+  .photo-slot {
+    border: 2px dashed #94A3B8; border-radius: 10px; background: #F8FAFC;
+    min-height: 420px; aspect-ratio: 3 / 4;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #64748B; font-size: 16px; font-weight: 700;
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .caption { margin-top: 8px; font-size: 14px; line-height: 1.4; }
+  .baby-name { font-size: 34px; line-height: 1.1; margin: 0 0 6px; color: #1B365D; }
+  .lead { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: #1B365D; color: #fff; text-align: left; padding: 6px 8px; }
+  td { border-bottom: 1px solid #E2E8F0; padding: 5px 8px; vertical-align: middle; }
+  tr.bonus td { background: #F8FAFC; }
+  select {
+    font: inherit; font-weight: 700; color: #1B365D;
+    border: 1px solid #CBD5E1; border-radius: 6px; padding: 4px 6px; background: #fff;
+    max-width: 100%;
+  }
+  .pheno { font-weight: 700; color: #006D77; }
+  .footer {
+    background: #006D77; color: #fff; padding: 12px 16px; font-size: 15px; line-height: 1.4;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .maker-bar { display: none !important; }
+    .poster { width: 400mm; box-shadow: none; }
+    .edit:hover, .edit:focus { outline: none !important; background: transparent; color: inherit; }
+    .is-hint { display: none !important; }
+    tr.empty { display: none; }
+    select { border: 0; appearance: none; padding: 0; background: transparent; color: inherit; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .names, .names .row { text-align: left; justify-content: flex-start; }
+    .photo-slot { min-height: 280px; }
+  }
+</style>
+</head>
+<body>
+<div class="maker-bar">
+  <h2>Making a Face — Open Day poster</h2>
+  <ol>
+    <li>Type the class, every student in the group, and the baby’s name. Click the gold writing.</li>
+    <li>Choose the genotype for each trait. The phenotype fills in from the activity table. Bonus rows can stay blank.</li>
+    <li>Click the photo and upload the picture your group made. It can be drawn by your own AI: a school portrait of this child at 15.</li>
+    <li>Click <strong>Download HTML file</strong> and <strong>Download PDF</strong>. Put the poster up for Open Day.</li>
+  </ol>
+  <div class="maker-actions">
+    <button type="button" class="primary" id="downloadPdf">Download PDF</button>
+    <button type="button" id="downloadHtml">Download HTML file</button>
+    <button type="button" id="anotherGroup">Start a different group's poster</button>
+  </div>
+  <div class="print-help" id="printHelp" hidden>When the print window opens, choose <strong>Save as PDF</strong>. Paper <strong>A3</strong>, <strong>Landscape</strong>. Tick <strong>Background graphics</strong> so the blue header prints. Save it with your class and the baby’s name.</div>
+</div>
+
+<div class="poster">
+  <div class="header">
+    <div class="badge">OPEN DAY</div>
+    <div>
+      <h1>Making a Face</h1>
+      <p>Genetics · one chromosome from mum, one from dad · genotype to phenotype</p>
+    </div>
+    <div class="names">
+      <div><strong>Class</strong> <span class="edit" id="className" data-hint="class" contenteditable="true">class</span></div>
+      <div class="row">
+        <span><strong>1</strong> <span class="edit" id="n1" data-hint="Student 1" contenteditable="true">Student 1</span></span>
+        <span><strong>2</strong> <span class="edit" id="n2" data-hint="Student 2" contenteditable="true">Student 2</span></span>
+      </div>
+      <div class="row">
+        <span><strong>3</strong> <span class="edit" id="n3" data-hint="Student 3" contenteditable="true">Student 3</span></span>
+        <span><strong>4</strong> <span class="edit" id="n4" data-hint="Student 4" contenteditable="true">Student 4</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div>
+      <div class="photo-slot" id="photoSlot">Click to upload the AI picture<br>of your baby at 15</div>
+      <div class="caption"><strong>Our child at 15.</strong> <span class="edit" id="photoCap" data-hint="Add a short caption if you want one." contenteditable="true">The face was drawn from the phenotype below. The picture can be made with our own AI.</span></div>
+    </div>
+    <div>
+      <h2 class="baby-name">Meet <span class="edit" id="babyName" data-hint="the baby’s name" contenteditable="true">the baby’s name</span></h2>
+      <p class="lead edit" id="blurb" contenteditable="true">We picked one chromosome from each pair at random. The two alleles are the genotype. The phenotype is what that baby looks like.</p>
+      <table>
+        <thead>
+          <tr><th>Trait</th><th>Genotype</th><th>Phenotype</th></tr>
+        </thead>
+        <tbody id="traitBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Open Day visitors: a capital letter is usually dominant. Two small letters are needed for the recessive look. Sex is XX or XY, not a dominant trait.</div>
+</div>
+
+<script>
+(function () {
+  var TRAITS = [
+    { id: "1", name: "Face shape", required: true, options: [["RR", "Round face"], ["Rr", "Round face"], ["rr", "Square face"]] },
+    { id: "8", name: "Widow's peak", required: true, options: [["PP", "Widow's peak present"], ["Pp", "Widow's peak present"], ["pp", "Widow's peak absent"]] },
+    { id: "9", name: "Eyebrow thickness", required: true, options: [["TT", "Thick eyebrow"], ["Tt", "Thick eyebrow"], ["tt", "Thin eyebrow"]] },
+    { id: "9f", name: "Freckle on forehead", required: false, options: [["22", "Freckle on forehead"], ["12", "Freckle on forehead"], ["11", "No freckle on forehead"]] },
+    { id: "10", name: "Eyebrow position", required: false, options: [["EE", "Separate in the centre"], ["Ee", "Separate in the centre"], ["ee", "Connected in the centre"]] },
+    { id: "13", name: "Eye shape", required: true, options: [["VV", "Almond eye"], ["Vv", "Almond eye"], ["vv", "Round eye"]] },
+    { id: "14", name: "Nose shape", required: true, options: [["UU", "Round nose"], ["Uu", "Round nose"], ["uu", "Pointed nose"]] },
+    { id: "15", name: "Eyelashes", required: false, options: [["MM", "Movie-star eyelashes"], ["Mm", "Movie-star eyelashes"], ["mm", "Not movie-star eyelashes"]] },
+    { id: "16", name: "Dimple", required: false, options: [["KK", "With dimple"], ["Kk", "With dimple"], ["kk", "No dimple"]] },
+    { id: "18", name: "Lip thickness", required: true, options: [["JJ", "Thick lip"], ["Jj", "Thick lip"], ["jj", "Thin lip"]] },
+    { id: "20", name: "Hairy ear", required: true, options: [["DD", "Hairy ear"], ["Dd", "Hairy ear"], ["dd", "Not hairy ear"]] },
+    { id: "21", name: "Freckle on cheek", required: false, options: [["44", "Freckle on cheek"], ["34", "Freckle on cheek"], ["33", "No freckle on cheek"]] },
+    { id: "22", name: "Ear lobe", required: false, options: [["ZZ", "Lobed ears"], ["Zz", "Lobed ears"], ["zz", "Attached ears"]] },
+    { id: "23", name: "Sex", required: true, options: [["XX", "Female"], ["XY", "Male"]] }
+  ];
+
+  function plain(el) {
+    return (el && (el.innerText || "") || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function isHint(el) {
+    var hint = el.getAttribute("data-hint");
+    if (!hint) return false;
+    var text = plain(el);
+    return text === "" || text === hint;
+  }
+  function paintHints() {
+    document.querySelectorAll("[data-hint]").forEach(function (el) {
+      el.classList.toggle("is-hint", isHint(el));
+    });
+  }
+  function buildRows() {
+    var body = document.getElementById("traitBody");
+    if (body.children.length) return;
+    body.innerHTML = TRAITS.map(function (t) {
+      var opts = '<option value="">' + (t.required ? "Choose" : "Bonus — optional") + "</option>" +
+        t.options.map(function (o) { return '<option value="' + o[0] + '">' + o[0] + "</option>"; }).join("");
+      return '<tr class="' + (t.required ? "" : "bonus") + ' empty" data-trait="' + t.id + '">' +
+        "<td>" + t.name + "</td>" +
+        '<td><select data-trait="' + t.id + '">' + opts + "</select></td>" +
+        '<td class="pheno"></td></tr>';
+    }).join("");
+  }
+  function phenotypeFor(id, geno) {
+    var trait = TRAITS.filter(function (t) { return t.id === id; })[0];
+    if (!trait) return "";
+    var hit = trait.options.filter(function (o) { return o[0] === geno; })[0];
+    return hit ? hit[1] : "";
+  }
+  function refreshTraits() {
+    document.querySelectorAll("#traitBody tr").forEach(function (row) {
+      var sel = row.querySelector("select");
+      var ph = phenotypeFor(row.getAttribute("data-trait"), sel.value);
+      row.querySelector(".pheno").textContent = ph;
+      row.classList.toggle("empty", !sel.value);
+    });
+  }
+  function groupNames() {
+    return ["n1", "n2", "n3", "n4"].map(function (id) {
+      var el = document.getElementById(id);
+      return isHint(el) ? "" : plain(el);
+    }).filter(Boolean);
+  }
+  function posterTitle() {
+    var baby = document.getElementById("babyName");
+    var cls = document.getElementById("className");
+    var who = isHint(baby) ? "baby" : plain(baby);
+    var form = isHint(cls) ? "" : plain(cls);
+    return (form + " " + who + " Making a Face").replace(/\s+/g, " ").trim();
+  }
+  function markSelects() {
+    document.querySelectorAll("select").forEach(function (sel) {
+      Array.prototype.forEach.call(sel.options, function (opt) {
+        if (opt.selected) opt.setAttribute("selected", "selected");
+        else opt.removeAttribute("selected");
+      });
+    });
+  }
+  function missing() {
+    var bits = [];
+    if (groupNames().length < 2) bits.push("fewer than two student names");
+    var baby = document.getElementById("babyName");
+    if (isHint(baby)) bits.push("no baby name");
+    var need = TRAITS.filter(function (t) { return t.required; });
+    var blank = need.filter(function (t) {
+      var sel = document.querySelector('select[data-trait="' + t.id + '"]');
+      return !sel || !sel.value;
+    });
+    if (blank.length) bits.push("genotype still blank for " + blank.map(function (t) { return t.name; }).join(", "));
+    if (!document.querySelector("#photoSlot img")) bits.push("no AI picture yet");
+    return bits;
+  }
+  function confirmReady(action) {
+    var bits = missing();
+    if (!bits.length) return true;
+    return confirm(action + " anyway?\n\n" + bits.join("\n"));
+  }
+  function downloadHtml() {
+    paintHints();
+    refreshTraits();
+    if (!confirmReady("Download")) return;
+    markSelects();
+    document.title = posterTitle();
+    var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    var safe = posterTitle().replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") || "making-a-face";
+    a.href = URL.createObjectURL(blob);
+    a.download = safe + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  function addPhoto(dataUrl) {
+    document.getElementById("photoSlot").innerHTML = '<img alt="AI picture of the baby" src="' + dataUrl + '">';
+  }
+  function choosePhoto() {
+    var input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 1200;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var quality = 0.82;
+        var data = canvas.toDataURL("image/jpeg", quality);
+        while (data.length > 700000 && quality > 0.5) {
+          quality -= 0.08;
+          data = canvas.toDataURL("image/jpeg", quality);
+        }
+        addPhoto(data);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    };
+    input.click();
+  }
+
+  buildRows();
+  document.getElementById("photoSlot").addEventListener("click", choosePhoto);
+  document.getElementById("traitBody").addEventListener("change", refreshTraits);
+  document.addEventListener("focusin", function (e) {
+    if (!e.target.classList || !e.target.classList.contains("is-hint")) return;
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(e.target);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+  document.addEventListener("input", paintHints);
+  document.getElementById("downloadHtml").onclick = downloadHtml;
+  document.getElementById("downloadPdf").onclick = function () {
+    paintHints();
+    refreshTraits();
+    if (!confirmReady("Download the PDF")) return;
+    markSelects();
+    document.getElementById("printHelp").hidden = false;
+    setTimeout(function () { window.print(); }, 250);
+  };
+  document.getElementById("anotherGroup").onclick = function () {
+    if (confirm("Leave this poster and start a blank one? Download this poster first if you still need it.")) location.reload();
+  };
+  paintHints();
+  refreshTraits();
+})();
+</script>
+</body>
+</html>
