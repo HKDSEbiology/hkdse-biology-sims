@@ -60,7 +60,10 @@
     background: #f08a12; color: #fff; font-weight: 800; letter-spacing: 0.8px;
     font-size: 12px; padding: 4px 10px; border-radius: 999px;
   }
-  .art { position: absolute; right: 210px; top: 6px; width: 210px; height: 78px; pointer-events: none; opacity: 0.95; }
+  .art {
+    position: absolute; right: 228px; top: 4px; height: 84px; width: 280px;
+    object-fit: contain; pointer-events: none;
+  }
   .idcard {
     position: relative; z-index: 1;
     background: rgba(255,255,255,0.16);
@@ -96,21 +99,8 @@
   .chrom.mom { background: #fdecef; border: 1.5px solid #f0a0b0; }
   .chrom.zyg { background: #f3f7fb; border: 1.5px solid #b7c9dc; }
   .chrom.look { background: #f7f8fa; border: 1.5px solid #c5d0da; }
-  .bars { display: flex; gap: 3px; align-items: flex-end; height: 42px; }
-  .bars i { display: block; width: 7px; border-radius: 4px; }
-  .dad .bars i { background: linear-gradient(#7ec8f0, #2f6fbf); height: 34px; }
-  .dad .bars i:nth-child(2) { height: 42px; }
-  .mom .bars i { background: linear-gradient(#f7b3c0, #d4537a); height: 36px; }
-  .mom .bars i:nth-child(2) { height: 28px; }
-  .mix { display: flex; gap: 3px; align-items: flex-end; height: 42px; }
-  .mix i { width: 7px; border-radius: 4px; display: block; }
-  .mix i:nth-child(odd) { background: #3d7ec4; height: 38px; }
-  .mix i:nth-child(even) { background: #e06a8c; height: 30px; }
-  .faces-mini { display: flex; gap: 4px; }
-  .faces-mini span {
-    width: 22px; height: 22px; border-radius: 50%;
-    border: 2px solid #8aa0b4; background: #fff3e0;
-  }
+  .icon { width: 58px; height: 52px; object-fit: contain; flex: none; }
+  .icon.ages { width: 92px; height: 48px; }
   .chrom strong { display: block; font-size: 12px; color: #16324a; }
   .chrom span { display: block; font-size: 11px; color: #3d5568; line-height: 1.25; }
   .op { font-weight: 800; color: #0d4f57; font-size: 18px; }
@@ -135,11 +125,18 @@
   .photo-slot {
     border: 1.5px dashed #8aa0b4; border-radius: 8px; background: rgba(255,255,255,0.75);
     min-height: 132px; flex: 1;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; color: #5b7284; font-size: 13px; font-weight: 700;
     cursor: pointer; position: relative; overflow: hidden; padding: 8px;
   }
-  .photo-slot img { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; background: #fff; }
+  .photo-slot .ghost {
+    width: auto; height: 72%; max-width: 88%; object-fit: contain;
+    pointer-events: none; background: transparent;
+  }
+  .photo-slot .slot-text { font-size: 12px; line-height: 1.25; margin-top: 2px; }
+  .photo-slot img.photo {
+    width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; background: #fff;
+  }
   .cap {
     margin-top: 6px; text-align: center; color: #fff; font-size: 12px; font-weight: 800;
     border-radius: 6px; padding: 4px 6px;
@@ -221,13 +218,7 @@
       <h1>Making a Face: Genetic Simulation</h1>
       <p class="sub">How chromosomes determine phenotype · Father + Mother → 15 years later</p>
     </div>
-    <svg class="art" viewBox="0 0 220 80" aria-hidden="true">
-      <path d="M18 14c22 0 22 26 44 26s22-26 44-26 22 26 44 26 22-26 44-26" fill="none" stroke="#8ee7dc" stroke-width="3"/>
-      <path d="M18 66c22 0 22-26 44-26s22 26 44 26 22-26 44-26 22 26 44 26" fill="none" stroke="#f3b26a" stroke-width="3"/>
-      <g stroke="#d7f4ef" stroke-width="2">
-        <path d="M40 22v32M62 18v38M148 16l16 40M170 56L154 16"/>
-      </g>
-    </svg>
+    <img class="art" src="images/header-dna.png" alt="">
     <div class="idcard">
       <div><b>Class</b> <span class="edit" id="className" data-hint="e.g. 5A" contenteditable="true">e.g. 5A</span></div>
       <div class="name-slot"><b>Student 1</b> <span class="edit" id="n1" data-hint="full name" contenteditable="true">full name</span></div>
@@ -240,22 +231,22 @@
     <h2>HOW WE MADE THE BABY: 23 CHROMOSOME PAIRS</h2>
     <div class="flow-row">
       <div class="chrom dad">
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img class="icon" src="images/chrom-father.png" alt="">
         <div><strong>Father (sperm)</strong><span>23 chromosomes<br>one from each pair</span></div>
       </div>
       <div class="op" aria-hidden="true">+</div>
       <div class="chrom mom">
-        <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <img class="icon" src="images/chrom-mother.png" alt="">
         <div><strong>Mother (egg)</strong><span>23 chromosomes<br>pair 23 is always X</span></div>
       </div>
       <div class="step-note">Fertilise → random meiosis<small>1 from each parent per pair</small></div>
       <div class="chrom zyg">
-        <div class="mix" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <img class="icon" src="images/chrom-zygote.png" alt="">
         <div><strong>Zygote (2n)</strong><span>23 pairs<br>46 chromosomes</span></div>
       </div>
       <div class="op" aria-hidden="true">→</div>
       <div class="chrom look">
-        <div class="faces-mini" aria-hidden="true"><span></span><span></span></div>
+        <img class="icon ages" src="images/phenotype-ages.png" alt="">
         <div><strong>Phenotype</strong><span>this child<br>at 15</span></div>
       </div>
     </div>
@@ -268,13 +259,13 @@
         <div class="faces">
           <div class="face-card sim">
             <div class="kicker">CHROMOSOME FACE</div>
-            <div class="photo-slot" id="simSlot">Click to upload your crop<br>of the Make a Baby face</div>
+            <div class="photo-slot" id="simSlot"><img class="ghost" src="images/slot-chromosome.png" alt=""><span class="slot-text">Click to upload your crop<br>of the Make a Baby face</span></div>
             <div class="cap">Chromosome simulator face</div>
           </div>
           <div class="vs">VS</div>
           <div class="face-card ai">
             <div class="kicker">AI FACE</div>
-            <div class="photo-slot" id="aiSlot">Click to upload the AI picture<br>of this child at 15</div>
+            <div class="photo-slot" id="aiSlot"><img class="ghost" src="images/slot-ai.png" alt=""><span class="slot-text">Click to upload the AI picture<br>of this child at 15</span></div>
             <div class="cap">AI portrait (age 15)</div>
           </div>
         </div>
@@ -425,7 +416,9 @@
     if (!confirmReady("Download")) return;
     markFields();
     document.title = posterTitle();
+    var restoreArt = inlineArt();
     var html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    restoreArt();
     var blob = new Blob([html], { type: "text/html;charset=utf-8" });
     var a = document.createElement("a");
     var safe = posterTitle().replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") || "making-a-face";
@@ -437,7 +430,22 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
   }
   function addPhoto(slot, dataUrl, alt) {
-    slot.innerHTML = '<img alt="' + alt + '" src="' + dataUrl + '">';
+    slot.innerHTML = '<img class="photo" alt="' + alt + '" src="' + dataUrl + '">';
+  }
+  function inlineArt() {
+    var saved = [];
+    document.querySelectorAll('img[src^="images/"]').forEach(function (img) {
+      if (!img.complete || !img.naturalWidth) return;
+      var canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      saved.push([img, img.getAttribute("src")]);
+      img.setAttribute("src", canvas.toDataURL("image/png"));
+    });
+    return function () {
+      saved.forEach(function (pair) { pair[0].setAttribute("src", pair[1]); });
+    };
   }
   function choosePhoto(slot, alt) {
     var input = document.createElement("input");
